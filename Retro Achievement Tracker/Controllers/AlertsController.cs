@@ -201,13 +201,22 @@ namespace Retro_Achievement_Tracker.Controllers
             int masteryInTime = MasteryInTime;
             int masteryOutTime = MasteryOutTime;
 
-            // Watchdog: a video that never plays or never sends "ended" (unsupported codec, page reloaded by a
-            // file change) would otherwise hold the queue forever.
-            long giveUpAfter = (PlayingAchievement ? achievementOutTime + achievementOutSpeed : masteryOutTime + masteryOutSpeed) + 15000;
+            // Watchdog: a video that stops reporting progress (never starts, unsupported codec, page reloaded
+            // by a file change) would otherwise hold the queue forever. Healthy videos of any length keep
+            // sending timeupdate, so only a stall trips it.
+            float lastProgress = -1;
+            long lastProgressAt = 0;
 
             while (NotificationsStopwatch.IsRunning)
             {
-                if (NotificationsStopwatch.ElapsedMilliseconds > giveUpAfter)
+                float progress = PlayingAchievement ? AchievementPlayingTime : MasteryPlayingTime;
+
+                if (progress != lastProgress)
+                {
+                    lastProgress = progress;
+                    lastProgressAt = NotificationsStopwatch.ElapsedMilliseconds;
+                }
+                else if (NotificationsStopwatch.ElapsedMilliseconds - lastProgressAt > 15000)
                 {
                     AnimationInPlayed = true;
                     AnimationOutPlayed = true;
@@ -275,6 +284,10 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         private void StartNewTimer()
         {
+            // Never leave an older timer ticking alongside the new one.
+            NotificationTimer?.Stop();
+            NotificationTimer?.Dispose();
+
             NotificationTimer = new Timer
             {
                 Interval = 100,
@@ -391,6 +404,8 @@ namespace Retro_Achievement_Tracker.Controllers
             {
                 AlertsWindow.DisableAchievementEdit();
                 IsEditingAchievement = false;
+
+                ResumeQueueAfterEdit();
             }
         }
         public void EnableMasteryEdit()
@@ -408,7 +423,15 @@ namespace Retro_Achievement_Tracker.Controllers
                 AlertsWindow.DisableMasteryEdit();
                 IsEditingAchievement = false;
                 IsPlaying = false;
+
+                ResumeQueueAfterEdit();
             }
+        }
+        // An alert that finished while editing skipped the timer restart (RunNotificationTask), so restart it here.
+        private void ResumeQueueAfterEdit()
+        {
+            if (!NotificationsStopwatch.IsRunning)
+                StartNewTimer();
         }
 
         /**
