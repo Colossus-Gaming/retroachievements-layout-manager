@@ -1,6 +1,6 @@
 # Retro Achievements Tracker
 
-Tracker for hunting **hardcore** [Retro Achievements](https://retroachievements.org) and enchancing live-streaming layouts with Retro Achievement data about your profile and the game you're currently playing. Provides windows to provide notifications when achievements unlock as well as other values (rank, ratio, awards, etc.) change.
+Tracker for hunting **hardcore** [Retro Achievements](https://retroachievements.org) and enhancing live-streaming layouts with Retro Achievement data about your profile and the game you're currently playing. Provides windows to provide notifications when achievements unlock as well as other values (rank, ratio, awards, etc.) change.
 
 ## Main Window
 
@@ -35,7 +35,7 @@ Window for showing animated alerts when a tracker timer update detects new achie
 
 `Alerts Window`
 
-### Chromium requires a user interact with a page before video elements will play. The video type should be `.webm` extention for best usage
+> **Note:** Chromium requires a user to interact with a page before video elements will play. The video type should be `.webm` extension for best usage.
 
 ![Alerts Window](https://i.imgur.com/gcdeyWL.png)
 
