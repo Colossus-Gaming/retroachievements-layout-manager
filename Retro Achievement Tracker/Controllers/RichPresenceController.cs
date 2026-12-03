@@ -16,6 +16,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
         public bool IsOpen;
         private string message;
+        private bool labelStale;
 
         private RichPresenceController()
         {
@@ -49,24 +50,28 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             value = value ?? string.Empty;
 
-            if (value.Equals(message))
+            if (!value.Equals(message))
             {
-                return;
-            }
-            message = value;
+                message = value;
+                labelStale = true;
 
-            if (IsOpen)
-            {
-                RichPresenceWindow.SetMessage(value);
+                if (IsOpen)
+                {
+                    RichPresenceWindow.SetMessage(value);
+                }
             }
 
-            // A locked or missing label file must not stop the overlay or the poll.
-            try
+            // A locked or missing label file must not stop the overlay or the poll; the next call retries it.
+            if (labelStale)
             {
-                StreamLabelController.Instance.EnqueueRichPresence(value);
+                try
+                {
+                    StreamLabelController.Instance.EnqueueRichPresence(value);
+                    labelStale = false;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
             }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
         }
         public void UpdateRichPresence()
         {

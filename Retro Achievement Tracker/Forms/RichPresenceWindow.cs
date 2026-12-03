@@ -37,6 +37,8 @@ namespace Retro_Achievement_Tracker.Forms
             base.OnClosed(e);
 
             RichPresenceController.Instance.IsOpen = false;
+            // Rich Presence is only fetched while this window is open: empty the label rather than leave it stale.
+            RichPresenceController.Instance.SetRichPresence(null);
         }
         public void AssignJavaScriptVariables()
         {

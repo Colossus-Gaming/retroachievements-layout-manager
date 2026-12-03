@@ -19,11 +19,13 @@ namespace Retro_Achievement_Tracker
             AlertsController alerts = AlertsController.Instance;
             TabPage tab = new TabPage("Subset") { BackColor = tabPage1.BackColor, Padding = tabPage1.Padding };
 
-            CheckBox enable = CopyCheckBox(alertsAchievementEnableCheckbox, "Enable", alerts.SubsetAlertEnabled);
-            enable.CheckedChanged += (s, e) => alerts.SubsetAlertEnabled = enable.Checked;
-
+            // Like the Achievement tab, Play is only there while the style is on: off, subset unlocks use the core style.
             Button play = CopyButton(alertsPlayAchievementButton, "Play");
             play.Click += (s, e) => PlaySubsetAlert();
+            play.Enabled = alerts.SubsetAlertEnabled;
+
+            CheckBox enable = CopyCheckBox(alertsAchievementEnableCheckbox, "Enable", alerts.SubsetAlertEnabled);
+            enable.CheckedChanged += (s, e) => play.Enabled = alerts.SubsetAlertEnabled = enable.Checked;
 
             CheckBox custom = CopyCheckBox(alertsCustomAchievementEnableCheckbox, "Custom", alerts.CustomSubsetEnabled);
             custom.CheckedChanged += (s, e) =>

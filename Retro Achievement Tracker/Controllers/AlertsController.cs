@@ -362,6 +362,8 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             AppliedSubsetStyle = subset;
 
+            // File names go into a URL: escaped, a "#" or "?" in one is part of the name instead of ending the path.
+
             if (!UseCustomAchievementVideo)
             {
                 AlertsWindow.SetAchievementVideo("https://appassets.video/achievement-notification.webm");
@@ -371,14 +373,14 @@ namespace Retro_Achievement_Tracker.Controllers
             }
             else if (subset)
             {
-                AlertsWindow.SetAchievementVideo("https://appassets.customsubset/" + new FileInfo(CustomSubsetFile).Name);
+                AlertsWindow.SetAchievementVideo("https://appassets.customsubset/" + Uri.EscapeDataString(new FileInfo(CustomSubsetFile).Name));
                 AlertsWindow.SetAchievementLeft(CustomSubsetX);
                 AlertsWindow.SetAchievementTop(CustomSubsetY);
                 AlertsWindow.SetAchievementScale(CustomSubsetScale);
             }
             else
             {
-                AlertsWindow.SetAchievementVideo("https://appassets.customachievement/" + new FileInfo(CustomAchievementFile).Name);
+                AlertsWindow.SetAchievementVideo("https://appassets.customachievement/" + Uri.EscapeDataString(new FileInfo(CustomAchievementFile).Name));
                 AlertsWindow.SetAchievementLeft(CustomAchievementX);
                 AlertsWindow.SetAchievementTop(CustomAchievementY);
                 AlertsWindow.SetAchievementScale(CustomAchievementScale);
@@ -391,7 +393,7 @@ namespace Retro_Achievement_Tracker.Controllers
             AppliedCustomMastery = UseCustomMastery;
             bool useDefault = !AppliedCustomMastery;
 
-            AlertsWindow.SetMasteryVideo(!useDefault ? "https://appassets.custommastery/" + new FileInfo(CustomMasteryFile).Name : "https://appassets.video/mastery-notification.webm");
+            AlertsWindow.SetMasteryVideo(!useDefault ? "https://appassets.custommastery/" + Uri.EscapeDataString(new FileInfo(CustomMasteryFile).Name) : "https://appassets.video/mastery-notification.webm");
             AlertsWindow.SetMasteryLeft(!useDefault ? CustomMasteryX : -25);
             AlertsWindow.SetMasteryTop(!useDefault ? CustomMasteryY : 5);
             if (useDefault)

@@ -312,12 +312,19 @@ namespace Retro_Achievement_Tracker
 
             UserAndGameUpdateTimer.Stop();
 
+            RetroAchievementAPIClient api = RetroAchievementsAPIClient;
             try
             {
-                await Poll();
+                await Poll(api);
 
                 PollError = null;
                 BackoffSeconds = 0;
+            }
+            catch (Exception) when (api != RetroAchievementsAPIClient)
+            {
+                // Stop and Start (or a manual search) ran while this poll waited: its results belong to the old
+                // session, and the new one has its own timer.
+                return;
             }
             catch (Exception ex)
             {
@@ -339,17 +346,19 @@ namespace Retro_Achievement_Tracker
 
         // One poll. Steady state is two small v1 calls (current game, recent hardcore unlocks); unlocks are applied
         // from that answer instead of re-fetching the game, which is only loaded when it changes.
-        private async Task Poll()
+        // `api` is the client this poll started with: after each wait, EnsureCurrent drops the poll if Start replaced it.
+        private async Task Poll(RetroAchievementAPIClient api)
         {
             DateTime pollStartUtc = DateTime.UtcNow;
 
             if (UserSummary == null)
             {
                 UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_USER_INFO);
-                await RefreshUser();
+                await RefreshUser(api);
             }
 
-            List<GameInfo> previouslyPlayed = await RetroAchievementsAPIClient.GetRecentlyPlayedGames();
+            List<GameInfo> previouslyPlayed = await api.GetRecentlyPlayedGames();
+            EnsureCurrent(api);
 
             if (previouslyPlayed.Count == 0)
                 return;
@@ -361,27 +370,30 @@ namespace Retro_Achievement_Tracker
 
             if (!sameGame)
             {
-                await LoadGame(gameId);
+                await LoadGame(api, gameId);
             }
             else
             {
                 // The window reaches back to the last good poll, so a backoff never loses an unlock. Past what RA
                 // will return (a day), re-load the game instead; the diff against OldUnlockedIds still alerts.
                 int minutes = (int)Math.Ceiling((pollStartUtc - LastPollUtc).TotalMinutes) + 1;
-                bool? applied = minutes > 1440 ? null : ApplyUnlocks(await RetroAchievementsAPIClient.GetRecentAchievements(minutes));
+                List<Achievement> recent = minutes > 1440 ? null : await api.GetRecentAchievements(minutes);
+                EnsureCurrent(api);
+                bool? applied = recent == null ? null : ApplyUnlocks(recent);
 
                 if (applied == null)
                 {
                     // Or an unlock no known set has: achievements were published mid-session, so drop the cached sets.
-                    RetroAchievementsAPIClient.ForgetSets(gameId);
-                    await LoadGame(gameId);
+                    api.ForgetSets(gameId);
+                    await LoadGame(api, gameId);
                     applied = true;
                 }
                 changed = applied.Value;
 
                 if (BaseGame.Sets == null && DateTime.UtcNow >= SetsRetryUtc)
                 {
-                    await LoadSets();
+                    await LoadSets(api, BaseGame);
+                    EnsureCurrent(api);
 
                     if (BaseGame.Sets != null)
                     {
@@ -398,46 +410,59 @@ namespace Retro_Achievement_Tracker
             // Rank and points only move with unlocks. Rich Presence changes on its own, but emulators send it every
             // two minutes, so it is fetched at most once a minute and only while its window is open.
             if (RankStale || (RichPresenceController.Instance.IsOpen && pollStartUtc - UserFetchedUtc >= TimeSpan.FromMinutes(1)))
-                await RefreshUser();
+                await RefreshUser(api);
 
             LastPollUtc = pollStartUtc;
         }
 
-        private async Task RefreshUser()
+        private void EnsureCurrent(RetroAchievementAPIClient api)
         {
-            UserSummary = await RetroAchievementsAPIClient.GetUser();
+            if (api != RetroAchievementsAPIClient)
+                throw new OperationCanceledException("Tracking restarted during the poll.");
+        }
+
+        private async Task RefreshUser(RetroAchievementAPIClient api)
+        {
+            UserSummary user = await api.GetUser();
+            EnsureCurrent(api);
+
+            UserSummary = user;
             UserFetchedUtc = DateTime.UtcNow;
             RankStale = false;
 
             UpdateUserInfo();
         }
 
-        private async Task LoadGame(long gameId)
+        // Built aside and only then made the tracked game, so a poll dropped half-way leaves BaseGame alone.
+        private async Task LoadGame(RetroAchievementAPIClient api, long gameId)
         {
             UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_GAME_INFO);
 
-            BaseGame = await RetroAchievementsAPIClient.GetGameInfoAndProgress(gameId);
-            BaseGame.Achievements = BaseGame.Achievements ?? new List<Achievement>();
-            BaseGame.Achievements.ForEach(x =>
+            GameInfo game = await api.GetGameInfoAndProgress(gameId);
+            game.Achievements = game.Achievements ?? new List<Achievement>();
+            game.Achievements.ForEach(x =>
             {
-                x.GameId = (int)BaseGame.Id;
-                x.GameTitle = BaseGame.Title;
+                x.GameId = (int)game.Id;
+                x.GameTitle = game.Title;
             });
 
-            await LoadSets();
+            await LoadSets(api, game);
+            EnsureCurrent(api);
+
+            BaseGame = game;
         }
 
-        // Attaches every achievement set (v2) to BaseGame. If v2 fails the game is tracked core-only, as before
+        // Attaches every achievement set (v2) to the game. If v2 fails the game is tracked core-only, as before
         // subsets existed, and this is retried at most every 5 minutes.
-        private async Task LoadSets()
+        private async Task LoadSets(RetroAchievementAPIClient api, GameInfo game)
         {
             try
             {
-                List<AchievementSet> sets = await RetroAchievementsAPIClient.GetAchievementSets(BaseGame.Id);
+                List<AchievementSet> sets = await api.GetAchievementSets(game.Id);
 
                 if (!sets.Any(x => x.IsCore))
                 {
-                    BaseGame.Sets = null;
+                    game.Sets = null;
                     return;
                 }
 
@@ -445,25 +470,25 @@ namespace Retro_Achievement_Tracker
                 {
                     if (set.IsCore)
                     {
-                        set.Achievements = BaseGame.Achievements;
+                        set.Achievements = game.Achievements;
                         set.Achievements.ForEach(x => x.SetId = set.Id);
                         continue;
                     }
 
-                    Dictionary<int, DateTime> unlocks = await RetroAchievementsAPIClient.GetSetUnlocks(set.Id);
+                    Dictionary<int, DateTime> unlocks = await api.GetSetUnlocks(set.Id);
 
                     foreach (Achievement achievement in set.Achievements)
                     {
-                        achievement.GameTitle = BaseGame.Title;
+                        achievement.GameTitle = game.Title;
                         achievement.DateEarned = unlocks.TryGetValue(achievement.Id, out DateTime unlockedAt) ? unlockedAt : (DateTime?)null;
                     }
                 }
 
-                BaseGame.Sets = sets;
+                game.Sets = sets;
             }
             catch (Exception ex)
             {
-                BaseGame.Sets = null;
+                game.Sets = null;
                 SetsRetryUtc = DateTime.UtcNow.AddMinutes(5);
 
                 Console.WriteLine(ex);
@@ -1369,6 +1394,8 @@ namespace Retro_Achievement_Tracker
                     {
                         unlockedAchievements.Sort();
                         Achievement achievement = (Achievement)unlockedAchievements[unlockedAchievements.Count - 1].Clone();
+                        // This tab previews the core style, even while a subset is selected (the Subset tab has its own Play).
+                        achievement.SetType = "core";
 
                         AlertsController.Instance.EnqueueAchievementNotifications(new List<Achievement>() { achievement });
                         StreamLabelController.Instance.EnqueueAlert(achievement);

@@ -116,9 +116,15 @@ namespace Retro_Achievement_Tracker
             JToken user;
             try
             {
-                user = (await GetV2("users/" + Uri.EscapeDataString(UserName)))["data"]["attributes"];
+                user = (await GetV2("users/" + Uri.EscapeDataString(UserName))).SelectToken("data.attributes");
             }
-            catch (RAApiException)
+            catch (RAApiException e) when (e.StatusCode != 429)
+            {
+                // Not on a 429: the caller has to wait out v2's Retry-After rather than spend v1 calls meanwhile.
+                return await GetUserSummary();
+            }
+
+            if (user == null || user.Type != JTokenType.Object)
             {
                 return await GetUserSummary();
             }
