@@ -246,6 +246,17 @@ namespace Retro_Achievement_Tracker.Forms
             webView21.ExecuteScriptAsync(string.Format("setMasteryWidth(\"{0}\");", value + "px"));
         }
 
+        // The page multiplies the scale by the video's own width (issues #35/#44).
+        public void SetAchievementScale(decimal value)
+        {
+            webView21.ExecuteScriptAsync(string.Format(CultureInfo.InvariantCulture, "setAchievementScale({0});", value));
+        }
+
+        public void SetMasteryScale(decimal value)
+        {
+            webView21.ExecuteScriptAsync(string.Format(CultureInfo.InvariantCulture, "setMasteryScale({0});", value));
+        }
+
         public void SetAchievementIn(int value, AnimationDirection animationDirection)
         {
             Invoke(new Action(() =>

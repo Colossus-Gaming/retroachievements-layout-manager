@@ -1324,21 +1324,9 @@ namespace Retro_Achievement_Tracker
                     break;
             }
         }
-        // A file MediaToolkit can't read would play as a 0px-wide alert, so refuse it up front.
-        private bool PickCustomVideo()
-        {
-            if (openFileDialog1.ShowDialog() != DialogResult.OK)
-                return false;
-
-            if (MediaHelper.GetVideoWidth(openFileDialog1.FileName) > 0)
-                return true;
-
-            MessageBox.Show("This file can't be read as a video. Please pick a .webm video file.", "Custom Alert", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return false;
-        }
         private void SelectCustomAchievementFile()
         {
-            if (PickCustomVideo())
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 AlertsController.Instance.CustomAchievementFile = openFileDialog1.FileName;
             }
@@ -1350,7 +1338,7 @@ namespace Retro_Achievement_Tracker
         }
         private void SelectCustomMasteryFile()
         {
-            if (PickCustomVideo())
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 AlertsController.Instance.CustomMasteryFile = openFileDialog1.FileName;
             }
@@ -4162,9 +4150,11 @@ namespace Retro_Achievement_Tracker
             {
                 AlertsController.Instance.CustomAchievementScale = alertsCustomAchievementScaleNumericUpDown.Maximum;
             }
-            else if (AlertsController.Instance.CustomAchievementScale < alertsCustomAchievementScaleNumericUpDown.Minimum)
+            // Issue #44: the old int rounding saved a scale of 0, which the next start clamped to the 0.01 minimum.
+            // Neither was ever a real choice (1% width is invisible), so both go back to the default.
+            else if (AlertsController.Instance.CustomAchievementScale <= alertsCustomAchievementScaleNumericUpDown.Minimum)
             {
-                AlertsController.Instance.CustomAchievementScale = alertsCustomAchievementScaleNumericUpDown.Minimum;
+                AlertsController.Instance.CustomAchievementScale = 1;
             }
 
             if (AlertsController.Instance.CustomAchievementX > alertsCustomAchievementXNumericUpDown.Maximum)
@@ -4225,9 +4215,9 @@ namespace Retro_Achievement_Tracker
             {
                 AlertsController.Instance.CustomMasteryScale = alertsCustomMasteryScaleNumericUpDown.Maximum;
             }
-            else if (AlertsController.Instance.CustomMasteryScale < alertsCustomMasteryScaleNumericUpDown.Minimum)
+            else if (AlertsController.Instance.CustomMasteryScale <= alertsCustomMasteryScaleNumericUpDown.Minimum)
             {
-                AlertsController.Instance.CustomMasteryScale = alertsCustomMasteryScaleNumericUpDown.Minimum;
+                AlertsController.Instance.CustomMasteryScale = 1;
             }
 
             if (AlertsController.Instance.CustomMasteryX > alertsCustomMasteryXNumericUpDown.Maximum)

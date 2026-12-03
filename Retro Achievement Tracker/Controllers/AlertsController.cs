@@ -362,7 +362,10 @@ namespace Retro_Achievement_Tracker.Controllers
             AlertsWindow.SetAchievementVideo(!useDefault ? "https://appassets.customachievement/" + new FileInfo(CustomAchievementFile).Name : "https://appassets.video/achievement-notification.webm");
             AlertsWindow.SetAchievementLeft(!useDefault ? CustomAchievementX : -25);
             AlertsWindow.SetAchievementTop(!useDefault ? CustomAchievementY : 5);
-            AlertsWindow.SetAchievementWidth(!useDefault ? Convert.ToInt32(CustomAchievementScale * MediaHelper.GetVideoWidth(CustomAchievementFile), CultureInfo.CurrentCulture) : 1028);
+            if (useDefault)
+                AlertsWindow.SetAchievementWidth(1028);
+            else
+                AlertsWindow.SetAchievementScale(CustomAchievementScale);
         }
         public void SetMasterySettings()
         {
@@ -372,7 +375,10 @@ namespace Retro_Achievement_Tracker.Controllers
             AlertsWindow.SetMasteryVideo(!useDefault ? "https://appassets.custommastery/" + new FileInfo(CustomMasteryFile).Name : "https://appassets.video/mastery-notification.webm");
             AlertsWindow.SetMasteryLeft(!useDefault ? CustomMasteryX : -25);
             AlertsWindow.SetMasteryTop(!useDefault ? CustomMasteryY : 5);
-            AlertsWindow.SetMasteryWidth(!useDefault ? Convert.ToInt32(CustomMasteryScale * MediaHelper.GetVideoWidth(CustomMasteryFile), CultureInfo.CurrentCulture) : 1028);
+            if (useDefault)
+                AlertsWindow.SetMasteryWidth(1028);
+            else
+                AlertsWindow.SetMasteryScale(CustomMasteryScale);
         }
         public void SendAchievementNotification(Achievement achievement)
         {

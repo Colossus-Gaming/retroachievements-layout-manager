@@ -35,24 +35,6 @@ namespace Retro_Achievement_Tracker.Models
             webView.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", transparent ? "transparent" : color));
         }
 
-        internal static decimal GetVideoWidth(string input)
-        {
-            if (File.Exists(input))
-            {
-                var inputFile = new MediaFile { Filename = input };
-                using (var engine = new Engine())
-                {
-                    engine.GetMetadata(inputFile);
-                }
-                // Metadata is null when MediaToolkit can't parse the file (NullReferenceException in issue #35).
-                var frameSize = inputFile.Metadata?.VideoData?.FrameSize;
-                int x = frameSize?.IndexOf("x") ?? -1;
-
-                return x > 0 ? Convert.ToInt32(frameSize.Substring(0, x)) : 0;
-            }
-            return 0;
-        }
-
         internal static int GetVideoDuration(string input)
         {
             if (File.Exists(input))

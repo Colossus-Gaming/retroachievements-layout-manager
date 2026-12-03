@@ -500,8 +500,20 @@
         function setAchievementTop(value) {
             achievementVideoElement.style.top = value;
         }
+        // Issues #35/#44: a custom video is sized from its own width, which the browser knows once the
+        // metadata has loaded (MediaToolkit can't read every file). A scale of 0 means a fixed width.
+        var achievementScale = 0;
+        var masteryScale = 0;
+        function scaleVideo(video, scale) {
+            if (scale > 0) video.style.width = video.videoWidth > 0 ? (video.videoWidth * scale) + "px" : "";
+        }
         function setAchievementWidth(value) {
+            achievementScale = 0;
             achievementVideoElement.style.width = value;
+        }
+        function setAchievementScale(value) {
+            achievementScale = value;
+            scaleVideo(achievementVideoElement, value);
         }
         function setMasteryLeft(value) {
             masteryVideoElement.style.left = value;
@@ -510,7 +522,12 @@
             masteryVideoElement.style.top = value;
         }
         function setMasteryWidth(value) {
+            masteryScale = 0;
             masteryVideoElement.style.width = value;
+        }
+        function setMasteryScale(value) {
+            masteryScale = value;
+            scaleVideo(masteryVideoElement, value);
         }
         function animateAchievementInUp(value) {
             achievementElement.animate([{ left: '165px', top: '-310px' }, { left: '165px', top: '220px' }], { interations: 1, duration: value, fill: "forwards" });
@@ -722,7 +739,7 @@
         </div>
     </div>
 
-    <video id="achievement-video" onended="setPlayingOff()" onplay="setPlayingOn()" preload="auto"></video>
-    <video id="mastery-video" onended="setPlayingOff()" onplay="setPlayingOn()" preload="auto"></video>
+    <video id="achievement-video" onended="setPlayingOff()" onplay="setPlayingOn()" onloadedmetadata="scaleVideo(this, achievementScale)" preload="auto"></video>
+    <video id="mastery-video" onended="setPlayingOff()" onplay="setPlayingOn()" onloadedmetadata="scaleVideo(this, masteryScale)" preload="auto"></video>
 </body>
 </html>
