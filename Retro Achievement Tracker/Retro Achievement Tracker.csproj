@@ -313,9 +313,6 @@
     <PackageReference Include="HtmlAgilityPack">
       <Version>1.11.65</Version>
     </PackageReference>
-    <PackageReference Include="MediaToolkit">
-      <Version>1.1.0.1</Version>
-    </PackageReference>
     <PackageReference Include="Microsoft.Web.WebView2">
       <Version>1.0.2739.15</Version>
     </PackageReference>

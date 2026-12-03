@@ -42,6 +42,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     FocusWindow = new FocusWindow();
                 }
+                FocusWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 FocusWindow.Show();
             }
         }

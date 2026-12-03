@@ -38,6 +38,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     UserInfoWindow = new UserInfoWindow();
                 }
+                UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 UserInfoWindow.Show();
             }
         }

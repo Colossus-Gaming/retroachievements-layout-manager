@@ -1,7 +1,9 @@
-using Retro_Achievement_Tracker.Forms;
+﻿using Retro_Achievement_Tracker.Forms;
 using Retro_Achievement_Tracker.Models;
 using Retro_Achievement_Tracker.Properties;
+using System;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 
 namespace Retro_Achievement_Tracker.Controllers
@@ -38,6 +40,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     RichPresenceWindow = new RichPresenceWindow();
                 }
+                RichPresenceWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 RichPresenceWindow.Show();
             }
         }
@@ -52,12 +55,18 @@ namespace Retro_Achievement_Tracker.Controllers
             }
             message = value;
 
-            StreamLabelController.Instance.EnqueueRichPresence(value);
-
             if (IsOpen)
             {
                 RichPresenceWindow.SetMessage(value);
             }
+
+            // A locked or missing label file must not stop the overlay or the poll.
+            try
+            {
+                StreamLabelController.Instance.EnqueueRichPresence(value);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
         public void UpdateRichPresence()
         {

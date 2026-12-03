@@ -42,6 +42,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     GameProgressWindow = new GameProgressWindow();
                 }
+                GameProgressWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 GameProgressWindow.Show();
             }
         }

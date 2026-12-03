@@ -45,6 +45,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     RecentUnlocksWindow = new RecentUnlocksWindow();
                 }
+                RecentUnlocksWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 RecentUnlocksWindow.Show();
 
                 SetAchievements();

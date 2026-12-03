@@ -52,6 +52,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     AchievementListWindow = new AchievementListWindow();
                 }
+                AchievementListWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 AchievementListWindow.Show();
             }
         }

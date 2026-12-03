@@ -1,10 +1,5 @@
-﻿using MediaToolkit;
-using MediaToolkit.Model;
-using Microsoft.Web.WebView2.WinForms;
-using System;
+﻿using Microsoft.Web.WebView2.WinForms;
 using System.Drawing;
-using System.Globalization;
-using System.IO;
 using System.Windows.Forms;
 
 namespace Retro_Achievement_Tracker.Models
@@ -20,7 +15,9 @@ namespace Retro_Achievement_Tracker.Models
         // chroma-key a colour that is also in the achievement icons. The page background goes
         // transparent, the WebView shows the form through it, and the form colour is keyed out.
         // ponytail: on/off only. A colour key has no partial alpha, so semi-transparent pixels
-        // (anti-aliased edges) are blended with magenta before the key is applied.
+        // (anti-aliased edges) are blended with the key colour first. The key is near-black, not magenta:
+        // several default colours are #FF00FF and would be cut out, and a dark fringe shows less than pink.
+        private static readonly Color TransparentKey = Color.FromArgb(1, 0, 1);
         internal static void SetWindowBackground(Form form, WebView2 webView, string color, bool transparent)
         {
             // Some controllers (Focus) apply settings while their window is closed.
@@ -29,25 +26,13 @@ namespace Retro_Achievement_Tracker.Models
                 return;
             }
 
-            form.BackColor = transparent ? Color.Magenta : Color.Empty;
-            form.TransparencyKey = transparent ? Color.Magenta : Color.Empty;
+            form.BackColor = transparent ? TransparentKey : Color.Empty;
+            form.TransparencyKey = transparent ? TransparentKey : Color.Empty;
             webView.DefaultBackgroundColor = transparent ? Color.Transparent : Color.White;
-            webView.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", transparent ? "transparent" : color));
-        }
 
-        internal static int GetVideoDuration(string input)
-        {
-            if (File.Exists(input))
-            {
-                var inputFile = new MediaFile { Filename = input };
-
-                using (var engine = new Engine())
-                {
-                    engine.GetMetadata(inputFile);
-                }
-                return Convert.ToInt32(inputFile.Metadata.Duration.TotalMilliseconds, CultureInfo.CurrentCulture);
-            }
-            return 0;
+            // Controllers also call this before Show(), so the window never paints white first; the page comes later.
+            if (webView.CoreWebView2 != null)
+                webView.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", transparent ? "transparent" : color));
         }
     }
 }

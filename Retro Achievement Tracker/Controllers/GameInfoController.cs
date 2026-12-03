@@ -41,6 +41,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     GameInfoWindow = new GameInfoWindow();
                 }
+                GameInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 GameInfoWindow.Show();
             }
         }

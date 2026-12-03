@@ -39,6 +39,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     RelatedMediaWindow = new RelatedMediaWindow();
                 }
+                RelatedMediaWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 RelatedMediaWindow.Show();
             }
         }

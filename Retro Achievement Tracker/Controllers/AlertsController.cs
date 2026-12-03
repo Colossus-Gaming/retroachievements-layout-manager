@@ -92,6 +92,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
                 StartNewTimer();
 
+                AlertsWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 AlertsWindow.Show();
             }
             else
