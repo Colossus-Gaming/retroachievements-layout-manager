@@ -109,9 +109,29 @@ namespace Retro_Achievement_Tracker
                 .Select(x => x.ToObject<Achievement>())
                 .ToList();
         }
-        public async Task<UserRankAndScore> GetRankAndScore()
+        // Points, rank, motto and Rich Presence. v2 answers in about 0.3 s where v1's API_GetUserSummary takes over
+        // 10, so v1 is only the fallback for when v2 refuses.
+        public async Task<UserSummary> GetUser()
         {
-            return JsonConvert.DeserializeObject<UserRankAndScore>(await GetV1(Constants.RETRO_ACHIEVEMENTS_API_GET_RANK_AND_SCORE, UserName, ApiKey, UserName));
+            JToken user;
+            try
+            {
+                user = (await GetV2("users/" + Uri.EscapeDataString(UserName)))["data"]["attributes"];
+            }
+            catch (RAApiException)
+            {
+                return await GetUserSummary();
+            }
+
+            return new UserSummary
+            {
+                UserName = (string)user["displayName"] ?? UserName,
+                Motto = (string)user["motto"],
+                RichPresenceMsg = (string)user["richPresence"],
+                TotalPoints = (int?)user["pointsHardcore"] ?? 0,
+                TotalTruePoints = (int?)user["pointsWeighted"] ?? 0,
+                Rank = (int?)user["rankHardcore"] ?? 0
+            };
         }
 
         // All achievement sets of a game, core first, with subset achievement definitions filled in (core

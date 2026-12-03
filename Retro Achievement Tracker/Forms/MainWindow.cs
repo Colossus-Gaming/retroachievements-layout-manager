@@ -46,6 +46,7 @@ namespace Retro_Achievement_Tracker
         private string PollError;
         private DateTime SetsRetryUtc;
         private bool RankStale;
+        private DateTime UserFetchedUtc;
 
         private Timer UserAndGameUpdateTimer;
 
@@ -289,8 +290,8 @@ namespace Retro_Achievement_Tracker
                         AchievementListController.Instance.Show();
                     else if (RelatedMediaController.Instance.AutoLaunch && !RelatedMediaController.Instance.IsOpen)
                         RelatedMediaController.Instance.Show();
-                    else if (AlertsController.Instance.AutoLaunch && !AlertsController.Instance.IsOpen)
-                        AlertsController.Instance.Show();
+                    else if (RichPresenceController.Instance.AutoLaunch && !RichPresenceController.Instance.IsOpen)
+                        RichPresenceController.Instance.Show();
                     else
                         IsBooting = false;
                 }
@@ -342,9 +343,7 @@ namespace Retro_Achievement_Tracker
             if (UserSummary == null)
             {
                 UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_USER_INFO);
-                UserSummary = await RetroAchievementsAPIClient.GetUserSummary();
-
-                UpdateUserInfo();
+                await RefreshUser();
             }
 
             List<GameInfo> previouslyPlayed = await RetroAchievementsAPIClient.GetRecentlyPlayedGames();
@@ -393,18 +392,21 @@ namespace Retro_Achievement_Tracker
             if (changed && UpdateGameProgress(sameGame, forceRefresh))
                 RankStale = true;
 
-            if (RankStale)
-            {
-                UserRankAndScore userRankAndScore = await RetroAchievementsAPIClient.GetRankAndScore();
-
-                UserSummary.Rank = userRankAndScore.Rank;
-                UserSummary.TotalPoints = userRankAndScore.Score;
-                RankStale = false;
-
-                UpdateUserInfo();
-            }
+            // Rank and points only move with unlocks. Rich Presence changes on its own, but emulators send it every
+            // two minutes, so it is fetched at most once a minute and only while its window is open.
+            if (RankStale || (RichPresenceController.Instance.IsOpen && pollStartUtc - UserFetchedUtc >= TimeSpan.FromMinutes(1)))
+                await RefreshUser();
 
             LastPollUtc = pollStartUtc;
+        }
+
+        private async Task RefreshUser()
+        {
+            UserSummary = await RetroAchievementsAPIClient.GetUser();
+            UserFetchedUtc = DateTime.UtcNow;
+            RankStale = false;
+
+            UpdateUserInfo();
         }
 
         private async Task LoadGame(long gameId)
@@ -757,6 +759,7 @@ namespace Retro_Achievement_Tracker
             UserInfoController.Instance.SetRatio(UserSummary.RetroRatio);
 
             StreamLabelController.Instance.EnqueueUserInfo(UserSummary);
+            RichPresenceController.Instance.SetRichPresence(UserSummary.RichPresenceMsg);
         }
         private void UpdateGameInfo()
         {
@@ -880,7 +883,9 @@ namespace Retro_Achievement_Tracker
             RetroAchievementsAPIClient = new RetroAchievementAPIClient(usernameTextBox.Text, apiKeyTextBox.Text);
 
             // Re-load the game on Start: unlocks made while stopped are outside the recent-unlocks window.
+            // The user too, in case the username changed.
             BaseGame = null;
+            UserSummary = null;
             BackoffSeconds = 0;
             PollError = null;
 
@@ -3864,7 +3869,7 @@ namespace Retro_Achievement_Tracker
             switch (control.Name)
             {
                 case "userProfilePictureBox":
-                    System.Diagnostics.Process.Start("https://retroachievements.org/User/" + UserSummary.UserName);
+                    System.Diagnostics.Process.Start("https://retroachievements.org/User/" + (UserSummary?.UserName ?? usernameTextBox.Text));
                     break;
                 case "gameInfoPictureBox":
                     System.Diagnostics.Process.Start("https://retroachievements.org/game/" + GameInfoAndProgress.Id);
