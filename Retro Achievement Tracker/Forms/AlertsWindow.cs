@@ -354,13 +354,6 @@ namespace Retro_Achievement_Tracker.Forms
         {
             webView21.ExecuteScriptAsync(string.Format("setMasteryVideo(\"{0}\");", filePath));
         }
-        public void SetClientSize()
-        {
-            Invoke(new Action(() =>
-            {
-                ClientSize = new Size(1024, 768);
-            }));
-        }
         private void NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)
         {
             AlertsController.Instance.IsOpen = true;

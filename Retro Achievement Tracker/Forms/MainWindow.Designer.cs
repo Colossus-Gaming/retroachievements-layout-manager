@@ -153,6 +153,10 @@ namespace Retro_Achievement_Tracker
             this.focusLineOutlineColorPictureBox = new System.Windows.Forms.PictureBox();
             this.focusLineOutlineNumericUpDown = new System.Windows.Forms.NumericUpDown();
             this.focusLineOutlineCheckBox = new System.Windows.Forms.CheckBox();
+            this.focusWindowSizePanel = new System.Windows.Forms.Panel();
+            this.focusWindowSizeLabel = new System.Windows.Forms.Label();
+            this.focusWindowSizeXUpDown = new System.Windows.Forms.NumericUpDown();
+            this.focusWindowSizeYUpDown = new System.Windows.Forms.NumericUpDown();
             this.panel65 = new System.Windows.Forms.Panel();
             this.alertsLinePanel = new System.Windows.Forms.Panel();
             this.label113 = new System.Windows.Forms.Label();
@@ -657,6 +661,9 @@ namespace Retro_Achievement_Tracker
             this.focusLineOutlinePanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.focusLineOutlineColorPictureBox)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.focusLineOutlineNumericUpDown)).BeginInit();
+            this.focusWindowSizePanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.focusWindowSizeXUpDown)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.focusWindowSizeYUpDown)).BeginInit();
             this.panel65.SuspendLayout();
             this.alertsLinePanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.alertsLineColorPictureBox)).BeginInit();
@@ -2035,10 +2042,11 @@ namespace Retro_Achievement_Tracker
             this.panel51.Controls.Add(this.panel55);
             this.panel51.Controls.Add(this.focusPointsOutlinePanel);
             this.panel51.Controls.Add(this.focusLineOutlinePanel);
+            this.panel51.Controls.Add(this.focusWindowSizePanel);
             this.panel51.Location = new System.Drawing.Point(444, 5);
             this.panel51.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.panel51.Name = "panel51";
-            this.panel51.Size = new System.Drawing.Size(702, 438);
+            this.panel51.Size = new System.Drawing.Size(702, 472);
             this.panel51.TabIndex = 10080;
             // 
             // focusLinePanel
@@ -2749,7 +2757,97 @@ namespace Retro_Achievement_Tracker
             this.focusLineOutlineCheckBox.TabIndex = 45;
             this.focusLineOutlineCheckBox.UseVisualStyleBackColor = true;
             this.focusLineOutlineCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
-            // 
+            //
+            // focusWindowSizePanel
+            //
+            this.focusWindowSizePanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(32)))), ((int)(((byte)(32)))));
+            this.focusWindowSizePanel.Controls.Add(this.focusWindowSizeLabel);
+            this.focusWindowSizePanel.Controls.Add(this.focusWindowSizeXUpDown);
+            this.focusWindowSizePanel.Controls.Add(this.focusWindowSizeYUpDown);
+            this.focusWindowSizePanel.Location = new System.Drawing.Point(3, 434);
+            this.focusWindowSizePanel.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.focusWindowSizePanel.Name = "focusWindowSizePanel";
+            this.focusWindowSizePanel.Size = new System.Drawing.Size(694, 35);
+            this.focusWindowSizePanel.TabIndex = 10069;
+            //
+            // focusWindowSizeLabel
+            //
+            this.focusWindowSizeLabel.BackColor = System.Drawing.Color.Transparent;
+            this.focusWindowSizeLabel.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.focusWindowSizeLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.focusWindowSizeLabel.Location = new System.Drawing.Point(4, 6);
+            this.focusWindowSizeLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.focusWindowSizeLabel.Name = "focusWindowSizeLabel";
+            this.focusWindowSizeLabel.Size = new System.Drawing.Size(216, 25);
+            this.focusWindowSizeLabel.TabIndex = 10066;
+            this.focusWindowSizeLabel.Text = "Window Size";
+            //
+            // focusWindowSizeXUpDown
+            //
+            this.focusWindowSizeXUpDown.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(42)))), ((int)(((byte)(42)))));
+            this.focusWindowSizeXUpDown.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.focusWindowSizeXUpDown.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.focusWindowSizeXUpDown.ForeColor = System.Drawing.Color.White;
+            this.focusWindowSizeXUpDown.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.focusWindowSizeXUpDown.Location = new System.Drawing.Point(230, 6);
+            this.focusWindowSizeXUpDown.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.focusWindowSizeXUpDown.Maximum = new decimal(new int[] {
+            1920,
+            0,
+            0,
+            0});
+            this.focusWindowSizeXUpDown.Minimum = new decimal(new int[] {
+            120,
+            0,
+            0,
+            0});
+            this.focusWindowSizeXUpDown.Name = "focusWindowSizeXUpDown";
+            this.focusWindowSizeXUpDown.Size = new System.Drawing.Size(90, 24);
+            this.focusWindowSizeXUpDown.TabIndex = 46;
+            this.focusWindowSizeXUpDown.Value = new decimal(new int[] {
+            700,
+            0,
+            0,
+            0});
+            this.focusWindowSizeXUpDown.ValueChanged += new System.EventHandler(this.CustomNumericUpDown_ValueChanged);
+            //
+            // focusWindowSizeYUpDown
+            //
+            this.focusWindowSizeYUpDown.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(42)))), ((int)(((byte)(42)))));
+            this.focusWindowSizeYUpDown.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.focusWindowSizeYUpDown.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.focusWindowSizeYUpDown.ForeColor = System.Drawing.Color.White;
+            this.focusWindowSizeYUpDown.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.focusWindowSizeYUpDown.Location = new System.Drawing.Point(330, 6);
+            this.focusWindowSizeYUpDown.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.focusWindowSizeYUpDown.Maximum = new decimal(new int[] {
+            1080,
+            0,
+            0,
+            0});
+            this.focusWindowSizeYUpDown.Minimum = new decimal(new int[] {
+            50,
+            0,
+            0,
+            0});
+            this.focusWindowSizeYUpDown.Name = "focusWindowSizeYUpDown";
+            this.focusWindowSizeYUpDown.Size = new System.Drawing.Size(90, 24);
+            this.focusWindowSizeYUpDown.TabIndex = 47;
+            this.focusWindowSizeYUpDown.Value = new decimal(new int[] {
+            165,
+            0,
+            0,
+            0});
+            this.focusWindowSizeYUpDown.ValueChanged += new System.EventHandler(this.CustomNumericUpDown_ValueChanged);
+            //
             // panel65
             // 
             this.panel65.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(32)))), ((int)(((byte)(32)))));
@@ -8817,6 +8915,9 @@ namespace Retro_Achievement_Tracker
             this.focusLineOutlinePanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.focusLineOutlineColorPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.focusLineOutlineNumericUpDown)).EndInit();
+            this.focusWindowSizePanel.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.focusWindowSizeXUpDown)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.focusWindowSizeYUpDown)).EndInit();
             this.panel65.ResumeLayout(false);
             this.panel65.PerformLayout();
             this.alertsLinePanel.ResumeLayout(false);
@@ -9394,6 +9495,10 @@ namespace Retro_Achievement_Tracker
         private PictureBox focusLineOutlineColorPictureBox;
         private NumericUpDown focusLineOutlineNumericUpDown;
         private CheckBox focusLineOutlineCheckBox;
+        private Panel focusWindowSizePanel;
+        private Label focusWindowSizeLabel;
+        private NumericUpDown focusWindowSizeXUpDown;
+        private NumericUpDown focusWindowSizeYUpDown;
         private Panel panel50;
         private Label gameInfoTitleLabel;
         private PictureBox pictureBox8;

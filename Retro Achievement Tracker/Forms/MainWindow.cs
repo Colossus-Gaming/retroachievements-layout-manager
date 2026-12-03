@@ -1193,7 +1193,8 @@ namespace Retro_Achievement_Tracker
                         AlertsController.Instance.CustomAchievementY = Convert.ToInt32(numericUpDown.Value);
                         break;
                     case "alertsCustomAchievementScaleNumericUpDown":
-                        AlertsController.Instance.CustomAchievementScale = Convert.ToInt32(numericUpDown.Value, CultureInfo.CurrentCulture);
+                        // Scale is a decimal: rounding it to an int made 0.5-1.49 all "1" and anything lower "0" (issue #44).
+                        AlertsController.Instance.CustomAchievementScale = numericUpDown.Value;
                         break;
                     case "alertsCustomAchievementInNumericUpDown":
                         AlertsController.Instance.CustomAchievementInTime = Convert.ToInt32(numericUpDown.Value);
@@ -1214,7 +1215,7 @@ namespace Retro_Achievement_Tracker
                         AlertsController.Instance.CustomMasteryY = Convert.ToInt32(numericUpDown.Value);
                         break;
                     case "alertsCustomMasteryScaleNumericUpDown":
-                        AlertsController.Instance.CustomMasteryScale = Convert.ToInt32(numericUpDown.Value, CultureInfo.CurrentCulture);
+                        AlertsController.Instance.CustomMasteryScale = numericUpDown.Value;
                         break;
                     case "alertsCustomMasteryInNumericUpDown":
                         AlertsController.Instance.CustomMasteryInTime = Convert.ToInt32(numericUpDown.Value);
@@ -1295,6 +1296,12 @@ namespace Retro_Achievement_Tracker
                         break;
                     case "achievementListWindowSizeYUpDown":
                         AchievementListController.Instance.WindowSizeY = Convert.ToInt32(numericUpDown.Value);
+                        break;
+                    case "focusWindowSizeXUpDown":
+                        FocusController.Instance.WindowSizeX = Convert.ToInt32(numericUpDown.Value);
+                        break;
+                    case "focusWindowSizeYUpDown":
+                        FocusController.Instance.WindowSizeY = Convert.ToInt32(numericUpDown.Value);
                         break;
                 }
 
@@ -3899,6 +3906,8 @@ namespace Retro_Achievement_Tracker
              */
             achievementListWindowSizeXUpDown.Value = AchievementListController.Instance.WindowSizeX;
             achievementListWindowSizeYUpDown.Value = AchievementListController.Instance.WindowSizeY;
+            focusWindowSizeXUpDown.Value = FocusController.Instance.WindowSizeX;
+            focusWindowSizeYUpDown.Value = FocusController.Instance.WindowSizeY;
 
             /*
              * Border Background Color

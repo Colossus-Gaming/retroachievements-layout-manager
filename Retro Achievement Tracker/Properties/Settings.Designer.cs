@@ -2884,5 +2884,29 @@ namespace Retro_Achievement_Tracker.Properties {
                 this["previously_played_game"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("700")]
+        public int focus_window_size_x {
+            get {
+                return ((int)(this["focus_window_size_x"]));
+            }
+            set {
+                this["focus_window_size_x"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("165")]
+        public int focus_window_size_y {
+            get {
+                return ((int)(this["focus_window_size_y"]));
+            }
+            set {
+                this["focus_window_size_y"] = value;
+            }
+        }
     }
 }

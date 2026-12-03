@@ -437,11 +437,13 @@
             textFit(masteryAchievementsElement, { alignVert: true, alignHoriz: true, multiLine: true, reProcess: true });
             textFit(masteryPointsElement, { alignVert: true, alignHoriz: true, multiLine: true, reProcess: true });
         }
+        // Every settings change re-sends the src; setting it again, even unchanged, reloads the video and
+        // stops a playing alert or preview at its first frame, so only set it when it actually changes.
         function setAchievementVideo(video) {
-            $("#achievement-video").attr('src', video);
+            if ($("#achievement-video").attr('src') !== video) $("#achievement-video").attr('src', video);
         }
         function setMasteryVideo(video) {
-            $("#mastery-video").attr('src', video);
+            if ($("#mastery-video").attr('src') !== video) $("#mastery-video").attr('src', video);
         }
         function enableBorder() {
             $("#achievement-border").attr('src', 'https://appassets.images/notification-background.png');

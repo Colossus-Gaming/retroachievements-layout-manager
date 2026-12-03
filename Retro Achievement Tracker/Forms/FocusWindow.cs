@@ -162,7 +162,7 @@ namespace Retro_Achievement_Tracker
         {
             Invoke(new Action(() =>
             {
-                ClientSize = new Size(700, 165);
+                ClientSize = new Size(FocusController.Instance.WindowSizeX, FocusController.Instance.WindowSizeY);
             }));
         }
         private void NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)

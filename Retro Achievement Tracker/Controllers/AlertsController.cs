@@ -329,8 +329,6 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     SetSimpleSettings();
                 }
-
-                AlertsWindow.SetClientSize();
             }
         }
         private void SetSimpleSettings()

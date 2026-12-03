@@ -510,6 +510,34 @@ namespace Retro_Achievement_Tracker.Controllers
             }
         }
 
+        public int WindowSizeX
+        {
+            get => Settings.Default.focus_window_size_x;
+            set
+            {
+                Settings.Default.focus_window_size_x = value;
+                Settings.Default.Save();
+
+                if (IsOpen)
+                {
+                    FocusWindow.SetClientSize();
+                }
+            }
+        }
+        public int WindowSizeY
+        {
+            get => Settings.Default.focus_window_size_y;
+            set
+            {
+                Settings.Default.focus_window_size_y = value;
+                Settings.Default.Save();
+
+                if (IsOpen)
+                {
+                    FocusWindow.SetClientSize();
+                }
+            }
+        }
         public bool AutoLaunch
         {
             get => Settings.Default.auto_focus;
