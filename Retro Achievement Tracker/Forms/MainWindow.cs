@@ -45,6 +45,7 @@ namespace Retro_Achievement_Tracker
         private const int PollSeconds = 30;
         private string PollError;
         private DateTime SetsRetryUtc;
+        private bool RankStale;
 
         private Timer UserAndGameUpdateTimer;
 
@@ -318,7 +319,7 @@ namespace Retro_Achievement_Tracker
                 // up to 5 minutes while errors continue.
                 RAApiException apiException = ex as RAApiException;
 
-                BackoffSeconds = Math.Min(300, Math.Max(apiException?.RetryAfterSeconds ?? 0, BackoffSeconds == 0 ? 60 : BackoffSeconds * 2));
+                BackoffSeconds = Math.Max(apiException?.RetryAfterSeconds ?? 0, Math.Min(300, BackoffSeconds == 0 ? 60 : BackoffSeconds * 2));
                 PollError = apiException != null ? "RA API error " + apiException.StatusCode + "." : "Can't reach RA.";
 
                 Console.WriteLine(ex);
@@ -360,15 +361,15 @@ namespace Retro_Achievement_Tracker
             }
             else
             {
-                // The window reaches back to the last good poll, so a backoff never loses an unlock.
-                int minutes = Math.Min(1440, (int)Math.Ceiling((pollStartUtc - LastPollUtc).TotalMinutes) + 1);
-                List<Achievement> recent = await RetroAchievementsAPIClient.GetRecentAchievements(minutes);
-
-                bool? applied = ApplyUnlocks(recent);
+                // The window reaches back to the last good poll, so a backoff never loses an unlock. Past what RA
+                // will return (a day), re-load the game instead; the diff against OldUnlockedIds still alerts.
+                int minutes = (int)Math.Ceiling((pollStartUtc - LastPollUtc).TotalMinutes) + 1;
+                bool? applied = minutes > 1440 ? null : ApplyUnlocks(await RetroAchievementsAPIClient.GetRecentAchievements(minutes));
 
                 if (applied == null)
                 {
-                    // An unlock of this game that no set knows: achievements were published mid-session.
+                    // Or an unlock no known set has: achievements were published mid-session, so drop the cached sets.
+                    RetroAchievementsAPIClient.ForgetSets(gameId);
                     await LoadGame(gameId);
                     applied = true;
                 }
@@ -381,18 +382,22 @@ namespace Retro_Achievement_Tracker
                     if (BaseGame.Sets != null)
                     {
                         // Unlocks that arrive with the sets happened earlier: show them, don't alert them.
-                        OldUnlockedIds?.UnionWith(AllAchievements.Where(x => x.DateEarned.HasValue).Select(x => x.Id));
+                        OldUnlockedIds?.UnionWith(AllAchievements.Where(x => x.IsSubset && x.DateEarned.HasValue).Select(x => x.Id));
                         changed = forceRefresh = true;
                     }
                 }
             }
 
             if (changed && UpdateGameProgress(sameGame, forceRefresh))
+                RankStale = true;
+
+            if (RankStale)
             {
                 UserRankAndScore userRankAndScore = await RetroAchievementsAPIClient.GetRankAndScore();
 
                 UserSummary.Rank = userRankAndScore.Rank;
                 UserSummary.TotalPoints = userRankAndScore.Score;
+                RankStale = false;
 
                 UpdateUserInfo();
             }
@@ -477,7 +482,7 @@ namespace Retro_Achievement_Tracker
                         changed = true;
                     }
                 }
-                else if (unlock.GameId == BaseGame.Id)
+                else if (unlock.GameId == BaseGame.Id || (unlock.GameTitle != null && unlock.GameTitle.StartsWith(BaseGame.Title + " [Subset")))
                 {
                     return null;
                 }
@@ -820,15 +825,15 @@ namespace Retro_Achievement_Tracker
                 gameProgressTruePoints2Label.Text = "(" + GameInfoAndProgress.GameTruePointsEarned.ToString() + ")";
             }
 
+            // The progress file is the core set's, whichever set is shown (a subset view shares the base game id).
+            GameInfo progressGame = BaseGame ?? GameInfoAndProgress;
             Dictionary<int, DateTime> achievementUnlocks = new Dictionary<int, DateTime>();
 
-            GameInfoAndProgress.Achievements
+            progressGame.Achievements
                 .FindAll(x => x.DateEarned.HasValue)
-                .ForEach(x => achievementUnlocks.Add(x.Id, x.DateEarned.Value));
+                .ForEach(x => achievementUnlocks[x.Id] = x.DateEarned.Value);
 
-            // A subset view shares the base game id: only the core view may write the game's progress file.
-            if (BaseGame == null || ReferenceEquals(GameInfoAndProgress, BaseGame))
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/game-progress/" + GameInfoAndProgress.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
+            File.WriteAllText(@Directory.GetCurrentDirectory() + "/game-progress/" + progressGame.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
 
             RelatedMediaController.Instance.RABadgeIconURI = GameInfoAndProgress.BadgeUri;
             RelatedMediaController.Instance.RATitleScreenURI = GameInfoAndProgress.ImageTitle;
@@ -942,7 +947,16 @@ namespace Retro_Achievement_Tracker
             {
                 RetroAchievementsAPIClient = new RetroAchievementAPIClient(usernameTextBox.Text, apiKeyTextBox.Text);
 
-                GameInfoAndProgress = await RetroAchievementsAPIClient.GetGameInfoExtended(long.Parse(manualSearchTextBox.Text));
+                // Manual search has no set data (v1 only): the searched game is tracked core-only.
+                BaseGame = await RetroAchievementsAPIClient.GetGameInfoExtended(long.Parse(manualSearchTextBox.Text));
+                BaseGame.Achievements = BaseGame.Achievements ?? new List<Achievement>();
+                BaseGame.Achievements.ForEach(x =>
+                {
+                    x.GameId = (int)BaseGame.Id;
+                    x.GameTitle = BaseGame.Title;
+                });
+                BaseGame.Sets = null;
+                GameInfoAndProgress = BaseGame;
 
                 autoPollingStatusPictureBox.Image = Resources.green_button;
                 userProfilePictureBox.ImageLocation = string.Format(Constants.RETRO_ACHIEVEMENTS_PROFILE_PIC_URL, usernameTextBox.Text);

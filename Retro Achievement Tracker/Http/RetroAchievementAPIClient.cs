@@ -34,9 +34,11 @@ namespace Retro_Achievement_Tracker
         // v2 (JSON:API) lives on its own host and takes the same web API key in a header.
         private static readonly HttpClient v2Client = new HttpClient { BaseAddress = new Uri("https://api.retroachievements.org/v2/") };
 
-        // Sets and their achievement definitions per game, for the whole session: they change far less often
-        // than anyone switches games, and re-fetching them is most of the v2 traffic.
-        private static readonly Dictionary<long, List<AchievementSet>> SetsCache = new Dictionary<long, List<AchievementSet>>();
+        // Sets and their achievement definitions per game, for as long as tracking runs (Start makes a new client):
+        // they change far less often than anyone switches games, and re-fetching them is most of the v2 traffic.
+        private readonly Dictionary<long, List<AchievementSet>> SetsCache = new Dictionary<long, List<AchievementSet>>();
+
+        public void ForgetSets(long gameId) => SetsCache.Remove(gameId);
 
         private readonly string UserName;
         private readonly string ApiKey;
