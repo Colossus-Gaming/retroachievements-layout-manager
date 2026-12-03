@@ -269,6 +269,12 @@ namespace Retro_Achievement_Tracker.Controllers
                 Settings.Default.achievement_list_auto_scroll = value;
                 Settings.Default.Save();
 
+                // Same as SetAllSettings: the window may not exist yet. AnimateAchievementList applies it on open.
+                if (!IsOpen)
+                {
+                    return;
+                }
+
                 if (value)
                 {
                     AchievementListWindow.StartScrolling();

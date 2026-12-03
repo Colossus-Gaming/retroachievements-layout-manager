@@ -809,14 +809,15 @@ namespace Retro_Achievement_Tracker
                             if (!File.Exists(AlertsController.Instance.CustomAchievementFile))
                                 SelectCustomAchievementFile();
 
-                        AlertsController.Instance.CustomAchievementEnabled = isChecked;
+                        // Cancelling the file dialog must leave custom off (issue #35).
+                        AlertsController.Instance.CustomAchievementEnabled = isChecked && File.Exists(AlertsController.Instance.CustomAchievementFile);
                         break;
                     case "alertsCustomMasteryEnableCheckbox":
                         if (isChecked)
                             if (!File.Exists(AlertsController.Instance.CustomMasteryFile))
                                 SelectCustomMasteryFile();
 
-                        AlertsController.Instance.CustomMasteryEnabled = isChecked;
+                        AlertsController.Instance.CustomMasteryEnabled = isChecked && File.Exists(AlertsController.Instance.CustomMasteryFile);
                         break;
                     case "alertsAchievementEditOutlineCheckbox":
                         if (checkBox.Checked)

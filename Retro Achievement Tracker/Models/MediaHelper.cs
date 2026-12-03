@@ -23,9 +23,11 @@ namespace Retro_Achievement_Tracker.Models
                 {
                     engine.GetMetadata(inputFile);
                 }
-                var frameSize = inputFile.Metadata.VideoData.FrameSize;
+                // Metadata is null when MediaToolkit can't parse the file (NullReferenceException in issue #35).
+                var frameSize = inputFile.Metadata?.VideoData?.FrameSize;
+                int x = frameSize?.IndexOf("x") ?? -1;
 
-                return Convert.ToInt32(frameSize.Substring(0, frameSize.IndexOf("x")));
+                return x > 0 ? Convert.ToInt32(frameSize.Substring(0, x)) : 0;
             }
             return 0;
         }

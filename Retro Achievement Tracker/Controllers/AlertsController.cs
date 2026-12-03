@@ -326,8 +326,7 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public void SetAchievementSettings()
         {
-            // Check if the selected file is valid
-            bool useDefault = !CustomAchievementEnabled || !File.Exists(CustomAchievementFile);
+            bool useDefault = !UseCustomAchievement;
 
             AlertsWindow.SetAchievementVideo(!useDefault ? "https://appassets.customachievement/" + new FileInfo(CustomAchievementFile).Name : "https://appassets.video/achievement-notification.webm");
             AlertsWindow.SetAchievementLeft(!useDefault ? CustomAchievementX : -25);
@@ -336,8 +335,7 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public void SetMasterySettings()
         {
-            // Check if the selected file is valid
-            bool useDefault = !CustomMasteryEnabled || !File.Exists(CustomMasteryFile);
+            bool useDefault = !UseCustomMastery;
 
             AlertsWindow.SetMasteryVideo(!useDefault ? "https://appassets.custommastery/" + new FileInfo(CustomMasteryFile).Name : "https://appassets.video/mastery-notification.webm");
             AlertsWindow.SetMasteryLeft(!useDefault ? CustomMasteryX : -25);
@@ -395,18 +393,21 @@ namespace Retro_Achievement_Tracker.Controllers
         /**
          * Variables
          */
-        private AnimationDirection MasteryOutDirection => CustomMasteryEnabled ? MasteryAnimationOut : AnimationDirection.UP;
-        private AnimationDirection MasteryInDirection => CustomMasteryEnabled ? MasteryAnimationIn : AnimationDirection.STATIC;
-        private AnimationDirection AchievementOutDirection => CustomAchievementEnabled ? AchievementAnimationOut : AnimationDirection.UP;
-        private AnimationDirection AchievementInDirection => CustomAchievementEnabled ? AchievementAnimationIn : AnimationDirection.STATIC;
-        private int MasteryOutTime => CustomMasteryEnabled ? CustomMasteryOutTime : 5200;
-        private int MasteryInTime => CustomMasteryEnabled ? CustomMasteryInTime : 0;
-        private int MasteryOutSpeed => CustomMasteryEnabled ? CustomMasteryOutSpeed : 700;
-        private int MasteryInSpeed => CustomMasteryEnabled ? CustomMasteryInSpeed : 0;
-        private int AchievementOutTime => CustomAchievementEnabled ? CustomAchievementOutTime : 5200;
-        private int AchievementInTime => CustomAchievementEnabled ? CustomAchievementInTime : 0;
-        private int AchievementOutSpeed => CustomAchievementEnabled ? CustomAchievementOutSpeed : 700;
-        private int AchievementInSpeed => CustomAchievementEnabled ? CustomAchievementInSpeed : 0;
+        // Enabled with a missing file must fall back to default everywhere (video, position and timing alike).
+        private bool UseCustomAchievement => CustomAchievementEnabled && File.Exists(CustomAchievementFile);
+        private bool UseCustomMastery => CustomMasteryEnabled && File.Exists(CustomMasteryFile);
+        private AnimationDirection MasteryOutDirection => UseCustomMastery ? MasteryAnimationOut : AnimationDirection.UP;
+        private AnimationDirection MasteryInDirection => UseCustomMastery ? MasteryAnimationIn : AnimationDirection.STATIC;
+        private AnimationDirection AchievementOutDirection => UseCustomAchievement ? AchievementAnimationOut : AnimationDirection.UP;
+        private AnimationDirection AchievementInDirection => UseCustomAchievement ? AchievementAnimationIn : AnimationDirection.STATIC;
+        private int MasteryOutTime => UseCustomMastery ? CustomMasteryOutTime : 5200;
+        private int MasteryInTime => UseCustomMastery ? CustomMasteryInTime : 0;
+        private int MasteryOutSpeed => UseCustomMastery ? CustomMasteryOutSpeed : 700;
+        private int MasteryInSpeed => UseCustomMastery ? CustomMasteryInSpeed : 0;
+        private int AchievementOutTime => UseCustomAchievement ? CustomAchievementOutTime : 5200;
+        private int AchievementInTime => UseCustomAchievement ? CustomAchievementInTime : 0;
+        private int AchievementOutSpeed => UseCustomAchievement ? CustomAchievementOutSpeed : 700;
+        private int AchievementInSpeed => UseCustomAchievement ? CustomAchievementInSpeed : 0;
         public bool AchievementAlertEnable
         {
             get => Settings.Default.alerts_achievement_enable;
@@ -1083,6 +1084,12 @@ namespace Retro_Achievement_Tracker.Controllers
                 Settings.Default.notification_custom_achievement_file = value;
                 Settings.Default.Save();
 
+                // The new file may live in another folder: remap the virtual host or the video 404s.
+                if (IsOpen && CustomAchievementEnabled)
+                {
+                    AlertsWindow.SetCustomAchievementDirectorMapping();
+                }
+
                 SetAllSettings();
             }
         }
@@ -1093,6 +1100,11 @@ namespace Retro_Achievement_Tracker.Controllers
             {
                 Settings.Default.notification_custom_mastery_file = value;
                 Settings.Default.Save();
+
+                if (IsOpen && CustomMasteryEnabled)
+                {
+                    AlertsWindow.SetCustomMasteryDirectorMapping();
+                }
 
                 SetAllSettings();
             }
