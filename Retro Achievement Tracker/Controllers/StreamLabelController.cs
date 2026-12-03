@@ -95,6 +95,11 @@ namespace Retro_Achievement_Tracker.Models
         {
             WriteLastFiveStreamLabels(achievements);
         }
+        // Not cleared by ClearAllStreamLabels: that runs on every game change, after the poll may already have written the new text.
+        public void EnqueueRichPresence(string message)
+        {
+            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/rich-presence.txt", message);
+        }
         private void WriteFocusStreamLabels(Achievement currentlyViewingAchievement)
         {
             if (currentlyViewingAchievement != null)

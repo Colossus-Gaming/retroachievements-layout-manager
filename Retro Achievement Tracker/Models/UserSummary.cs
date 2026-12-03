@@ -14,6 +14,7 @@
         public int TotalTruePoints { get; set; }
         public int Rank { get; set; }
         public string Motto { get; set; }
+        public string RichPresenceMsg { get; set; }
         public string UserPic { get; set; }
         public List<Achievement> Achievements { get; set; }
         

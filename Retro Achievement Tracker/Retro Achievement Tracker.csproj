@@ -170,6 +170,7 @@
   <ItemGroup>
     <Compile Include="Controllers\AchievementListController.cs" />
     <Compile Include="Controllers\RelatedMediaController.cs" />
+    <Compile Include="Controllers\RichPresenceController.cs" />
     <Compile Include="Controllers\AlertsController.cs" />
     <Compile Include="Controllers\FocusController.cs" />
     <Compile Include="Controllers\GameInfoController.cs" />
@@ -193,6 +194,12 @@
     </Compile>
     <Compile Include="Forms\RelatedMediaWindow.Designer.cs">
       <DependentUpon>RelatedMediaWindow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\RichPresenceWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\RichPresenceWindow.Designer.cs">
+      <DependentUpon>RichPresenceWindow.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\RecentAchievementsWindow.cs">
       <SubType>Form</SubType>
@@ -265,6 +272,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\RelatedMediaWindow.resx">
       <DependentUpon>RelatedMediaWindow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\RichPresenceWindow.resx">
+      <DependentUpon>RichPresenceWindow.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\UserInfoWindow.resx">
       <DependentUpon>UserInfoWindow.cs</DependentUpon>
@@ -347,6 +357,7 @@
     <EmbeddedResource Include="Resources\focus-window.html" />
     <None Include="Resources\green-button.png" />
     <EmbeddedResource Include="Resources\user-info-window.html" />
+    <EmbeddedResource Include="Resources\rich-presence-window.html" />
     <EmbeddedResource Include="Resources\alerts-window.html" />
     <Content Include="Resources\image.ico" />
     <None Include="Resources\red-button.png" />

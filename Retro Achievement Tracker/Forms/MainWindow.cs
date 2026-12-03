@@ -214,6 +214,7 @@ namespace Retro_Achievement_Tracker
             Settings.Default.Save();
 
             StreamLabelController.Instance.ClearAllStreamLabels();
+            StreamLabelController.Instance.EnqueueRichPresence(string.Empty);
 
             FocusController.Instance.Close();
             UserInfoController.Instance.Close();
@@ -222,6 +223,7 @@ namespace Retro_Achievement_Tracker
             RecentUnlocksController.Instance.Close();
             AchievementListController.Instance.Close();
             RelatedMediaController.Instance.Close();
+            RichPresenceController.Instance.Close();
         }
 
         private void AutoUpdaterOnCheckForUpdateEvent(UpdateInfoEventArgs args)
@@ -1457,6 +1459,9 @@ namespace Retro_Achievement_Tracker
                     RelatedMediaController.Instance.Show();
                     RelatedMediaController.Instance.SetAllSettings(true);
                     break;
+                case "richPresenceOpenWindowButton":
+                    RichPresenceController.Instance.Show();
+                    break;
             }
         }
         private void SetRelatedMediaPathButton_Click(object sender, EventArgs e)
@@ -1761,6 +1766,14 @@ namespace Retro_Achievement_Tracker
                         RelatedMediaController.Instance.WindowBackgroundColor = MediaHelper.HexConverter(colorDialog1.Color);
                         relatedMediaBackgroundColorPictureBox.BackColor = colorDialog1.Color;
                         break;
+                    case "richPresenceBackgroundColorPictureBox":
+                        RichPresenceController.Instance.WindowBackgroundColor = MediaHelper.HexConverter(colorDialog1.Color);
+                        richPresenceBackgroundColorPictureBox.BackColor = colorDialog1.Color;
+                        break;
+                    case "richPresenceFontColorPictureBox":
+                        RichPresenceController.Instance.FontColor = MediaHelper.HexConverter(colorDialog1.Color);
+                        richPresenceFontColorPictureBox.BackColor = colorDialog1.Color;
+                        break;
                 }
             }
         }
@@ -1877,6 +1890,9 @@ namespace Retro_Achievement_Tracker
                         case "recentAchievementsPointsFontComboBox":
                             RecentUnlocksController.Instance.PointsFontFamily = fontFamily;
                             RecentUnlocksController.Instance.PopulateRecentAchievementsWindow();
+                            break;
+                        case "richPresenceFontComboBox":
+                            RichPresenceController.Instance.FontFamily = fontFamily;
                             break;
                     }
                 }
@@ -2023,6 +2039,9 @@ namespace Retro_Achievement_Tracker
                     case "relatedMediaAutoOpenWindowCheckbox":
                         RelatedMediaController.Instance.AutoLaunch = checkBox.Checked;
                         break;
+                    case "richPresenceAutoOpenWindowCheckbox":
+                        RichPresenceController.Instance.AutoLaunch = checkBox.Checked;
+                        break;
                     case "autoStartCheckbox":
                         Settings.Default.auto_start_checked = checkBox.Checked;
                         Settings.Default.Save();
@@ -2068,6 +2087,9 @@ namespace Retro_Achievement_Tracker
                         break;
                     case "relatedMediaBackgroundTransparentCheckBox":
                         RelatedMediaController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "richPresenceBackgroundTransparentCheckBox":
+                        RichPresenceController.Instance.WindowTransparent = checkBox.Checked;
                         break;
                     case "focusTitleOutlineCheckBox":
                         if (FocusController.Instance.AdvancedSettingsEnabled)
@@ -3926,6 +3948,7 @@ namespace Retro_Achievement_Tracker
             recentAchievementsAutoOpenWindowCheckbox.Checked = RecentUnlocksController.Instance.AutoLaunch;
             achievementListAutoOpenWindowCheckbox.Checked = AchievementListController.Instance.AutoLaunch;
             relatedMediaAutoOpenWindowCheckbox.Checked = RelatedMediaController.Instance.AutoLaunch;
+            richPresenceAutoOpenWindowCheckbox.Checked = RichPresenceController.Instance.AutoLaunch;
 
             /*
              * Window Background Color
@@ -3938,6 +3961,7 @@ namespace Retro_Achievement_Tracker
             recentAchievementsBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.WindowBackgroundColor);
             achievementListBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(AchievementListController.Instance.WindowBackgroundColor);
             relatedMediaBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(RelatedMediaController.Instance.WindowBackgroundColor);
+            richPresenceBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(RichPresenceController.Instance.WindowBackgroundColor);
 
             focusBackgroundTransparentCheckBox.Checked = FocusController.Instance.WindowTransparent;
             alertsBackgroundTransparentCheckBox.Checked = AlertsController.Instance.WindowTransparent;
@@ -3947,6 +3971,7 @@ namespace Retro_Achievement_Tracker
             recentAchievementsBackgroundTransparentCheckBox.Checked = RecentUnlocksController.Instance.WindowTransparent;
             achievementListBackgroundTransparentCheckBox.Checked = AchievementListController.Instance.WindowTransparent;
             relatedMediaBackgroundTransparentCheckBox.Checked = RelatedMediaController.Instance.WindowTransparent;
+            richPresenceBackgroundTransparentCheckBox.Checked = RichPresenceController.Instance.WindowTransparent;
 
             /*
              * Window Static Sizes
@@ -4022,6 +4047,8 @@ namespace Retro_Achievement_Tracker
             SetFontFamilyBox(recentAchievementsDescriptionFontComboBox, RecentUnlocksController.Instance.DateFontFamily);
             SetFontFamilyBox(recentAchievementsPointsFontComboBox, RecentUnlocksController.Instance.PointsFontFamily);
 
+            SetFontFamilyBox(richPresenceFontComboBox, RichPresenceController.Instance.FontFamily);
+
             /*
              * Font & Outline Enablement
              */
@@ -4094,6 +4121,8 @@ namespace Retro_Achievement_Tracker
             recentAchievementsDateFontColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.DateColor);
             recentAchievementsPointsFontColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.PointsColor);
             recentAchievementsLineColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.LineColor);
+
+            richPresenceFontColorPictureBox.BackColor = ColorTranslator.FromHtml(RichPresenceController.Instance.FontColor);
 
             recentAchievementsTitleFontOutlineColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.AdvancedSettingsEnabled ? RecentUnlocksController.Instance.TitleOutlineColor : RecentUnlocksController.Instance.SimpleFontOutlineColor);
             recentAchievementsDateFontOutlineColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.DateOutlineColor);

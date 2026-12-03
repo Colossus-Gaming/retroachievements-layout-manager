@@ -617,6 +617,23 @@ namespace Retro_Achievement_Tracker
             this.recentCheevosTabPage = new System.Windows.Forms.TabPage();
             this.cheevosListTabPage = new System.Windows.Forms.TabPage();
             this.relatedMediaTabPage = new System.Windows.Forms.TabPage();
+            this.richPresenceTabPage = new System.Windows.Forms.TabPage();
+            this.richPresencePanel = new System.Windows.Forms.Panel();
+            this.richPresenceSettingsLabel = new System.Windows.Forms.Label();
+            this.richPresenceOpenWindowButton = new System.Windows.Forms.Button();
+            this.richPresenceAutoOpenWindowCheckbox = new System.Windows.Forms.CheckBox();
+            this.richPresenceLinePictureBox = new System.Windows.Forms.PictureBox();
+            this.richPresenceHeaderPanel = new System.Windows.Forms.Panel();
+            this.richPresenceColorLabel = new System.Windows.Forms.Label();
+            this.richPresenceFontLabel = new System.Windows.Forms.Label();
+            this.richPresenceBackgroundPanel = new System.Windows.Forms.Panel();
+            this.richPresenceBackgroundLabel = new System.Windows.Forms.Label();
+            this.richPresenceBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.richPresenceBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
+            this.richPresenceTextPanel = new System.Windows.Forms.Panel();
+            this.richPresenceTextLabel = new System.Windows.Forms.Label();
+            this.richPresenceFontColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.richPresenceFontComboBox = new System.Windows.Forms.ComboBox();
             this.manualSearchLabel = new System.Windows.Forms.Label();
             this.manualSearchTextBox = new System.Windows.Forms.TextBox();
             this.manualSearchButton = new System.Windows.Forms.Button();
@@ -872,6 +889,14 @@ namespace Retro_Achievement_Tracker
             this.recentCheevosTabPage.SuspendLayout();
             this.cheevosListTabPage.SuspendLayout();
             this.relatedMediaTabPage.SuspendLayout();
+            this.richPresenceTabPage.SuspendLayout();
+            this.richPresencePanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.richPresenceLinePictureBox)).BeginInit();
+            this.richPresenceHeaderPanel.SuspendLayout();
+            this.richPresenceBackgroundPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.richPresenceBackgroundColorPictureBox)).BeginInit();
+            this.richPresenceTextPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.richPresenceFontColorPictureBox)).BeginInit();
             this.panel8.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -8819,6 +8844,7 @@ namespace Retro_Achievement_Tracker
             this.mainTabControl.Controls.Add(this.recentCheevosTabPage);
             this.mainTabControl.Controls.Add(this.cheevosListTabPage);
             this.mainTabControl.Controls.Add(this.relatedMediaTabPage);
+            this.mainTabControl.Controls.Add(this.richPresenceTabPage);
             this.mainTabControl.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.mainTabControl.HotTrack = true;
             this.mainTabControl.Location = new System.Drawing.Point(6, 166);
@@ -8973,6 +8999,221 @@ namespace Retro_Achievement_Tracker
             this.relatedMediaTabPage.Size = new System.Drawing.Size(1158, 576);
             this.relatedMediaTabPage.TabIndex = 7;
             this.relatedMediaTabPage.Text = "Related Media";
+            // 
+            // richPresenceTabPage
+            // 
+            this.richPresenceTabPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.richPresenceTabPage.Controls.Add(this.richPresencePanel);
+            this.richPresenceTabPage.Location = new System.Drawing.Point(4, 32);
+            this.richPresenceTabPage.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceTabPage.Name = "richPresenceTabPage";
+            this.richPresenceTabPage.Size = new System.Drawing.Size(1158, 576);
+            this.richPresenceTabPage.TabIndex = 8;
+            this.richPresenceTabPage.Text = "Rich Presence";
+            // 
+            // richPresencePanel
+            // 
+            this.richPresencePanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(32)))), ((int)(((byte)(32)))));
+            this.richPresencePanel.Controls.Add(this.richPresenceSettingsLabel);
+            this.richPresencePanel.Controls.Add(this.richPresenceHeaderPanel);
+            this.richPresencePanel.Controls.Add(this.richPresenceOpenWindowButton);
+            this.richPresencePanel.Controls.Add(this.richPresenceAutoOpenWindowCheckbox);
+            this.richPresencePanel.Controls.Add(this.richPresenceLinePictureBox);
+            this.richPresencePanel.Controls.Add(this.richPresenceBackgroundPanel);
+            this.richPresencePanel.Controls.Add(this.richPresenceTextPanel);
+            this.richPresencePanel.Location = new System.Drawing.Point(4, 5);
+            this.richPresencePanel.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresencePanel.Name = "richPresencePanel";
+            this.richPresencePanel.Size = new System.Drawing.Size(702, 167);
+            this.richPresencePanel.TabIndex = 10083;
+            // 
+            // richPresenceSettingsLabel
+            // 
+            this.richPresenceSettingsLabel.BackColor = System.Drawing.Color.Transparent;
+            this.richPresenceSettingsLabel.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceSettingsLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.richPresenceSettingsLabel.Location = new System.Drawing.Point(4, 5);
+            this.richPresenceSettingsLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.richPresenceSettingsLabel.Name = "richPresenceSettingsLabel";
+            this.richPresenceSettingsLabel.Size = new System.Drawing.Size(364, 40);
+            this.richPresenceSettingsLabel.TabIndex = 10062;
+            this.richPresenceSettingsLabel.Text = "Window/Font Settings";
+            // 
+            // richPresenceOpenWindowButton
+            // 
+            this.richPresenceOpenWindowButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.richPresenceOpenWindowButton.FlatAppearance.BorderColor = System.Drawing.Color.Black;
+            this.richPresenceOpenWindowButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.richPresenceOpenWindowButton.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceOpenWindowButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(204)))), ((int)(((byte)(153)))), ((int)(((byte)(0)))));
+            this.richPresenceOpenWindowButton.Location = new System.Drawing.Point(573, 3);
+            this.richPresenceOpenWindowButton.Margin = new System.Windows.Forms.Padding(0);
+            this.richPresenceOpenWindowButton.Name = "richPresenceOpenWindowButton";
+            this.richPresenceOpenWindowButton.Size = new System.Drawing.Size(112, 42);
+            this.richPresenceOpenWindowButton.TabIndex = 10021;
+            this.richPresenceOpenWindowButton.Text = "Open";
+            this.richPresenceOpenWindowButton.UseVisualStyleBackColor = false;
+            this.richPresenceOpenWindowButton.Click += new System.EventHandler(this.ShowWindowButton_Click);
+            // 
+            // richPresenceAutoOpenWindowCheckbox
+            // 
+            this.richPresenceAutoOpenWindowCheckbox.AutoSize = true;
+            this.richPresenceAutoOpenWindowCheckbox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.richPresenceAutoOpenWindowCheckbox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceAutoOpenWindowCheckbox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.richPresenceAutoOpenWindowCheckbox.Location = new System.Drawing.Point(378, 14);
+            this.richPresenceAutoOpenWindowCheckbox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceAutoOpenWindowCheckbox.Name = "richPresenceAutoOpenWindowCheckbox";
+            this.richPresenceAutoOpenWindowCheckbox.Size = new System.Drawing.Size(147, 29);
+            this.richPresenceAutoOpenWindowCheckbox.TabIndex = 10022;
+            this.richPresenceAutoOpenWindowCheckbox.Text = "Auto-Open";
+            this.richPresenceAutoOpenWindowCheckbox.UseVisualStyleBackColor = true;
+            this.richPresenceAutoOpenWindowCheckbox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
+            // 
+            // richPresenceLinePictureBox
+            // 
+            this.richPresenceLinePictureBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.richPresenceLinePictureBox.Location = new System.Drawing.Point(3, 49);
+            this.richPresenceLinePictureBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceLinePictureBox.Name = "richPresenceLinePictureBox";
+            this.richPresenceLinePictureBox.Size = new System.Drawing.Size(690, 3);
+            this.richPresenceLinePictureBox.TabIndex = 10063;
+            this.richPresenceLinePictureBox.TabStop = false;
+            // 
+            // richPresenceHeaderPanel
+            // 
+            this.richPresenceHeaderPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(36)))), ((int)(((byte)(36)))));
+            this.richPresenceHeaderPanel.Controls.Add(this.richPresenceColorLabel);
+            this.richPresenceHeaderPanel.Controls.Add(this.richPresenceFontLabel);
+            this.richPresenceHeaderPanel.Location = new System.Drawing.Point(3, 62);
+            this.richPresenceHeaderPanel.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceHeaderPanel.Name = "richPresenceHeaderPanel";
+            this.richPresenceHeaderPanel.Size = new System.Drawing.Size(694, 35);
+            this.richPresenceHeaderPanel.TabIndex = 10076;
+            // 
+            // richPresenceColorLabel
+            // 
+            this.richPresenceColorLabel.BackColor = System.Drawing.Color.Transparent;
+            this.richPresenceColorLabel.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceColorLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(200)))), ((int)(((byte)(200)))));
+            this.richPresenceColorLabel.Location = new System.Drawing.Point(225, 5);
+            this.richPresenceColorLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.richPresenceColorLabel.Name = "richPresenceColorLabel";
+            this.richPresenceColorLabel.Size = new System.Drawing.Size(72, 25);
+            this.richPresenceColorLabel.TabIndex = 10065;
+            this.richPresenceColorLabel.Text = "Color";
+            // 
+            // richPresenceFontLabel
+            // 
+            this.richPresenceFontLabel.BackColor = System.Drawing.Color.Transparent;
+            this.richPresenceFontLabel.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceFontLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(200)))), ((int)(((byte)(200)))));
+            this.richPresenceFontLabel.Location = new System.Drawing.Point(291, 5);
+            this.richPresenceFontLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.richPresenceFontLabel.Name = "richPresenceFontLabel";
+            this.richPresenceFontLabel.Size = new System.Drawing.Size(75, 25);
+            this.richPresenceFontLabel.TabIndex = 10066;
+            this.richPresenceFontLabel.Text = "Font";
+            // 
+            // richPresenceBackgroundPanel
+            // 
+            this.richPresenceBackgroundPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.richPresenceBackgroundPanel.Controls.Add(this.richPresenceBackgroundColorPictureBox);
+            this.richPresenceBackgroundPanel.Controls.Add(this.richPresenceBackgroundTransparentCheckBox);
+            this.richPresenceBackgroundPanel.Controls.Add(this.richPresenceBackgroundLabel);
+            this.richPresenceBackgroundPanel.Location = new System.Drawing.Point(3, 95);
+            this.richPresenceBackgroundPanel.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceBackgroundPanel.Name = "richPresenceBackgroundPanel";
+            this.richPresenceBackgroundPanel.Size = new System.Drawing.Size(694, 35);
+            this.richPresenceBackgroundPanel.TabIndex = 10061;
+            // 
+            // richPresenceBackgroundColorPictureBox
+            // 
+            this.richPresenceBackgroundColorPictureBox.BackColor = System.Drawing.Color.White;
+            this.richPresenceBackgroundColorPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.richPresenceBackgroundColorPictureBox.Location = new System.Drawing.Point(230, 5);
+            this.richPresenceBackgroundColorPictureBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceBackgroundColorPictureBox.Name = "richPresenceBackgroundColorPictureBox";
+            this.richPresenceBackgroundColorPictureBox.Size = new System.Drawing.Size(22, 22);
+            this.richPresenceBackgroundColorPictureBox.TabIndex = 42;
+            this.richPresenceBackgroundColorPictureBox.TabStop = false;
+            this.richPresenceBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // richPresenceBackgroundTransparentCheckBox
+            // 
+            this.richPresenceBackgroundTransparentCheckBox.AutoSize = true;
+            this.richPresenceBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.richPresenceBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.richPresenceBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.richPresenceBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceBackgroundTransparentCheckBox.Name = "richPresenceBackgroundTransparentCheckBox";
+            this.richPresenceBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.richPresenceBackgroundTransparentCheckBox.TabIndex = 43;
+            this.richPresenceBackgroundTransparentCheckBox.Text = "Transparent";
+            this.richPresenceBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.richPresenceBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
+            // 
+            // richPresenceBackgroundLabel
+            // 
+            this.richPresenceBackgroundLabel.BackColor = System.Drawing.Color.Transparent;
+            this.richPresenceBackgroundLabel.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceBackgroundLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.richPresenceBackgroundLabel.Location = new System.Drawing.Point(4, 5);
+            this.richPresenceBackgroundLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.richPresenceBackgroundLabel.Name = "richPresenceBackgroundLabel";
+            this.richPresenceBackgroundLabel.Size = new System.Drawing.Size(216, 25);
+            this.richPresenceBackgroundLabel.TabIndex = 10064;
+            this.richPresenceBackgroundLabel.Text = "Window Background";
+            // 
+            // richPresenceTextPanel
+            // 
+            this.richPresenceTextPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.richPresenceTextPanel.Controls.Add(this.richPresenceTextLabel);
+            this.richPresenceTextPanel.Controls.Add(this.richPresenceFontColorPictureBox);
+            this.richPresenceTextPanel.Controls.Add(this.richPresenceFontComboBox);
+            this.richPresenceTextPanel.Location = new System.Drawing.Point(3, 128);
+            this.richPresenceTextPanel.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceTextPanel.Name = "richPresenceTextPanel";
+            this.richPresenceTextPanel.Size = new System.Drawing.Size(694, 35);
+            this.richPresenceTextPanel.TabIndex = 10077;
+            // 
+            // richPresenceTextLabel
+            // 
+            this.richPresenceTextLabel.BackColor = System.Drawing.Color.Transparent;
+            this.richPresenceTextLabel.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceTextLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.richPresenceTextLabel.Location = new System.Drawing.Point(4, 6);
+            this.richPresenceTextLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.richPresenceTextLabel.Name = "richPresenceTextLabel";
+            this.richPresenceTextLabel.Size = new System.Drawing.Size(216, 25);
+            this.richPresenceTextLabel.TabIndex = 10066;
+            this.richPresenceTextLabel.Text = "Text";
+            // 
+            // richPresenceFontColorPictureBox
+            // 
+            this.richPresenceFontColorPictureBox.BackColor = System.Drawing.Color.White;
+            this.richPresenceFontColorPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.richPresenceFontColorPictureBox.Location = new System.Drawing.Point(230, 5);
+            this.richPresenceFontColorPictureBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceFontColorPictureBox.Name = "richPresenceFontColorPictureBox";
+            this.richPresenceFontColorPictureBox.Size = new System.Drawing.Size(22, 22);
+            this.richPresenceFontColorPictureBox.TabIndex = 45;
+            this.richPresenceFontColorPictureBox.TabStop = false;
+            this.richPresenceFontColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // richPresenceFontComboBox
+            // 
+            this.richPresenceFontComboBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.richPresenceFontComboBox.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.richPresenceFontComboBox.ForeColor = System.Drawing.Color.White;
+            this.richPresenceFontComboBox.FormattingEnabled = true;
+            this.richPresenceFontComboBox.Location = new System.Drawing.Point(290, 3);
+            this.richPresenceFontComboBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.richPresenceFontComboBox.Name = "richPresenceFontComboBox";
+            this.richPresenceFontComboBox.Size = new System.Drawing.Size(301, 28);
+            this.richPresenceFontComboBox.TabIndex = 46;
+            this.richPresenceFontComboBox.SelectedIndexChanged += new System.EventHandler(this.FontFamilyComboBox_SelectedIndexChanged);
             // 
             // manualSearchLabel
             // 
@@ -9367,6 +9608,18 @@ namespace Retro_Achievement_Tracker
             this.recentCheevosTabPage.ResumeLayout(false);
             this.cheevosListTabPage.ResumeLayout(false);
             this.relatedMediaTabPage.ResumeLayout(false);
+            this.richPresenceTabPage.ResumeLayout(false);
+            this.richPresencePanel.ResumeLayout(false);
+            this.richPresencePanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.richPresenceLinePictureBox)).EndInit();
+            this.richPresenceHeaderPanel.ResumeLayout(false);
+            this.richPresenceHeaderPanel.PerformLayout();
+            this.richPresenceBackgroundPanel.ResumeLayout(false);
+            this.richPresenceBackgroundPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.richPresenceBackgroundColorPictureBox)).EndInit();
+            this.richPresenceTextPanel.ResumeLayout(false);
+            this.richPresenceTextPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.richPresenceFontColorPictureBox)).EndInit();
             this.panel8.ResumeLayout(false);
             this.panel8.PerformLayout();
             this.ResumeLayout(false);
@@ -9965,6 +10218,23 @@ namespace Retro_Achievement_Tracker
         private NumericUpDown achievementListWindowSizeXUpDown;
         private NumericUpDown achievementListWindowSizeYUpDown;
         private Label achievementListWindowSizeLabel;
+        private TabPage richPresenceTabPage;
+        private Panel richPresencePanel;
+        private Label richPresenceSettingsLabel;
+        private Button richPresenceOpenWindowButton;
+        private CheckBox richPresenceAutoOpenWindowCheckbox;
+        private PictureBox richPresenceLinePictureBox;
+        private Panel richPresenceHeaderPanel;
+        private Label richPresenceColorLabel;
+        private Label richPresenceFontLabel;
+        private Panel richPresenceBackgroundPanel;
+        private Label richPresenceBackgroundLabel;
+        private PictureBox richPresenceBackgroundColorPictureBox;
+        private CheckBox richPresenceBackgroundTransparentCheckBox;
+        private Panel richPresenceTextPanel;
+        private Label richPresenceTextLabel;
+        private PictureBox richPresenceFontColorPictureBox;
+        private ComboBox richPresenceFontComboBox;
     }
 }
 

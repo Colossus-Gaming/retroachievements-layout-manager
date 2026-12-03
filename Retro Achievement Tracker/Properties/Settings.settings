@@ -746,5 +746,20 @@
     <Setting Name="recent_achievements_local_time" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>
+    <Setting Name="auto_rich_presence" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="rich_presence_font_family_name" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Calibri</Value>
+    </Setting>
+    <Setting Name="rich_presence_font_color_hex_code" Type="System.String" Scope="User">
+      <Value Profile="(Default)">#000000</Value>
+    </Setting>
+    <Setting Name="rich_presence_window_background_color" Type="System.String" Scope="User">
+      <Value Profile="(Default)">#FF00FF</Value>
+    </Setting>
+    <Setting Name="rich_presence_window_background_transparent" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

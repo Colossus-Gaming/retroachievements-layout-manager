@@ -3028,5 +3028,65 @@ namespace Retro_Achievement_Tracker.Properties {
                 this["recent_achievements_local_time"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool auto_rich_presence {
+            get {
+                return ((bool)(this["auto_rich_presence"]));
+            }
+            set {
+                this["auto_rich_presence"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Calibri")]
+        public string rich_presence_font_family_name {
+            get {
+                return ((string)(this["rich_presence_font_family_name"]));
+            }
+            set {
+                this["rich_presence_font_family_name"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("#000000")]
+        public string rich_presence_font_color_hex_code {
+            get {
+                return ((string)(this["rich_presence_font_color_hex_code"]));
+            }
+            set {
+                this["rich_presence_font_color_hex_code"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("#FF00FF")]
+        public string rich_presence_window_background_color {
+            get {
+                return ((string)(this["rich_presence_window_background_color"]));
+            }
+            set {
+                this["rich_presence_window_background_color"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool rich_presence_window_background_transparent {
+            get {
+                return ((bool)(this["rich_presence_window_background_transparent"]));
+            }
+            set {
+                this["rich_presence_window_background_transparent"] = value;
+            }
+        }
     }
 }

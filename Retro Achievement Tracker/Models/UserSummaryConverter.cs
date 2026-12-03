@@ -27,6 +27,7 @@
             JToken RecentAchievements = item["RecentAchievements"];
             JToken LastGameID = item["LastGameID"];
             JToken Motto = item["Motto"];
+            JToken RichPresenceMsg = item["RichPresenceMsg"];
             JToken UserPic = item["UserPic"];
             JToken Rank = item["Rank"];
             JToken TotalPoints = item["TotalPoints"];
@@ -71,6 +72,11 @@
             if (Motto != null)
             {
                 UserSummary.Motto = Motto.ToString();
+            }
+
+            if (RichPresenceMsg != null)
+            {
+                UserSummary.RichPresenceMsg = RichPresenceMsg.ToString();
             }
 
             if (TotalPoints != null)
