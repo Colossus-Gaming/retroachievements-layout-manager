@@ -391,7 +391,7 @@
         function showRecentAchievements() {
             $("#achievement-list").animate({ left: '-5px', top: '-5px' }, 500, 'easeInOutQuint');
         }
-        function addAchievement(achievement) {
+        function addAchievement(achievement, belowLine) {
             var achievementBlock = document.createElement('div');
             achievementBlock.classList.add("achievement");
             achievementBlock.id = "achievement-" + achievement.id;
@@ -427,7 +427,7 @@
             achievementBlock.appendChild(achievementLineBlock);
 
             var achievementDateBlock = document.createElement('div');
-            achievementDateBlock.innerHTML = achievement.dateEarned;
+            achievementDateBlock.textContent = belowLine;
             achievementDateBlock.classList.add("date");
             achievementDateBlock.classList.add("has-font");
             achievementBlock.appendChild(achievementDateBlock);

@@ -47,7 +47,7 @@ namespace Retro_Achievement_Tracker.Controllers
             if (IsOpen)
             {
                 RelatedMediaWindow.AssignJavaScriptVariables();
-                RelatedMediaWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                RelatedMediaWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
                 UpdateImage(forceUpdate);
 
@@ -139,6 +139,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.related_media_window_background_color = value;
+                Settings.Default.Save();
+
+                SetAllSettings(false);
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.related_media_window_background_transparent;
+            set
+            {
+                Settings.Default.related_media_window_background_transparent = value;
                 Settings.Default.Save();
 
                 SetAllSettings(false);

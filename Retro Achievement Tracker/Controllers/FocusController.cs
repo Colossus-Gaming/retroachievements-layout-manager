@@ -49,7 +49,7 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             FocusWindow.AssignJavaScriptVariables();
 
-            FocusWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+            FocusWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
             FocusWindow.SetBorderBackgroundColor(BorderBackgroundColor);
 
             if (BorderEnabled)
@@ -504,6 +504,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.focus_window_background_color = value;
+                Settings.Default.Save();
+
+                SetAllSettings();
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.focus_window_background_transparent;
+            set
+            {
+                Settings.Default.focus_window_background_transparent = value;
                 Settings.Default.Save();
 
                 SetAllSettings();

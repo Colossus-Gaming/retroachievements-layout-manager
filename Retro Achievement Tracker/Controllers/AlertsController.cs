@@ -307,7 +307,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 AlertsWindow.AssignJavaScriptVariables();
 
                 AlertsWindow.SetBorderBackgroundColor(BorderBackgroundColor);
-                AlertsWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                AlertsWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
                 if (BorderEnabled)
                 {
@@ -836,6 +836,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.alerts_window_background_color = value;
+                Settings.Default.Save();
+
+                SetAllSettings();
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.alerts_window_background_transparent;
+            set
+            {
+                Settings.Default.alerts_window_background_transparent = value;
                 Settings.Default.Save();
 
                 SetAllSettings();

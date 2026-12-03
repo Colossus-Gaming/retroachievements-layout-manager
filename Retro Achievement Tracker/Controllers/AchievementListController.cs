@@ -60,7 +60,7 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             if (IsOpen)
             {
-                AchievementListWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                AchievementListWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 AchievementListWindow.SetClientSize();
             }
         }
@@ -300,6 +300,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.achievement_list_window_background_color = value;
+                Settings.Default.Save();
+
+                SetAllSettings();
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.achievement_list_window_background_transparent;
+            set
+            {
+                Settings.Default.achievement_list_window_background_transparent = value;
                 Settings.Default.Save();
 
                 SetAllSettings();

@@ -2908,5 +2908,125 @@ namespace Retro_Achievement_Tracker.Properties {
                 this["focus_window_size_y"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool focus_window_background_transparent {
+            get {
+                return ((bool)(this["focus_window_background_transparent"]));
+            }
+            set {
+                this["focus_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool alerts_window_background_transparent {
+            get {
+                return ((bool)(this["alerts_window_background_transparent"]));
+            }
+            set {
+                this["alerts_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool stats_window_background_transparent {
+            get {
+                return ((bool)(this["stats_window_background_transparent"]));
+            }
+            set {
+                this["stats_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool game_info_window_background_transparent {
+            get {
+                return ((bool)(this["game_info_window_background_transparent"]));
+            }
+            set {
+                this["game_info_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool game_stats_window_background_transparent {
+            get {
+                return ((bool)(this["game_stats_window_background_transparent"]));
+            }
+            set {
+                this["game_stats_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool last_five_window_background_transparent {
+            get {
+                return ((bool)(this["last_five_window_background_transparent"]));
+            }
+            set {
+                this["last_five_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool achievement_list_window_background_transparent {
+            get {
+                return ((bool)(this["achievement_list_window_background_transparent"]));
+            }
+            set {
+                this["achievement_list_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool related_media_window_background_transparent {
+            get {
+                return ((bool)(this["related_media_window_background_transparent"]));
+            }
+            set {
+                this["related_media_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Date")]
+        public string recent_achievements_below_line {
+            get {
+                return ((string)(this["recent_achievements_below_line"]));
+            }
+            set {
+                this["recent_achievements_below_line"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool recent_achievements_local_time {
+            get {
+                return ((bool)(this["recent_achievements_local_time"]));
+            }
+            set {
+                this["recent_achievements_local_time"] = value;
+            }
+        }
     }
 }

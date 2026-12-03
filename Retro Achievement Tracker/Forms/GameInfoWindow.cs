@@ -1,4 +1,5 @@
 ﻿using Retro_Achievement_Tracker.Controllers;
+using Retro_Achievement_Tracker.Models;
 using Retro_Achievement_Tracker.Properties;
 using System;
 using System.Drawing;
@@ -35,9 +36,9 @@ namespace Retro_Achievement_Tracker
         {
             webView21.ExecuteScriptAsync("assignJavaScriptVariables();");
         }
-        public void SetWindowBackgroundColor(string value)
+        public void SetWindowBackgroundColor(string value, bool transparent)
         {
-            webView21.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", value));
+            MediaHelper.SetWindowBackground(this, webView21, value, transparent);
         }
         public void SetSimpleFontFamily(FontFamily value)
         {

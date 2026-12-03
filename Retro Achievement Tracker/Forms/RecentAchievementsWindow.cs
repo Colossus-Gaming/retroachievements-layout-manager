@@ -40,9 +40,9 @@ namespace Retro_Achievement_Tracker
         {
             webView21.ExecuteScriptAsync("assignJavaScriptVariables();");
         }
-        public void SetWindowBackgroundColor(string value)
+        public void SetWindowBackgroundColor(string value, bool transparent)
         {
-            webView21.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", value));
+            MediaHelper.SetWindowBackground(this, webView21, value, transparent);
         }
         public void SetBorderBackgroundColor(string value)
         {
@@ -146,7 +146,7 @@ namespace Retro_Achievement_Tracker
         {
             for (int i = achievements.Count - 1; i >= 0; i--)
             {
-                webView21.ExecuteScriptAsync($"addAchievement({JsonConvert.SerializeObject(achievements[i])});");
+                webView21.ExecuteScriptAsync($"addAchievement({JsonConvert.SerializeObject(achievements[i])}, {JsonConvert.SerializeObject(RecentUnlocksController.Instance.GetBelowLineText(achievements[i]))});");
             }
         }
         public void SetClientSize()

@@ -101,7 +101,7 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             if (IsOpen)
             {
-                GameInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                GameInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
                 if (AdvancedSettingsEnabled)
                 {
@@ -175,6 +175,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.game_info_window_background_color = value;
+                Settings.Default.Save();
+
+                UpdateGameInfo();
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.game_info_window_background_transparent;
+            set
+            {
+                Settings.Default.game_info_window_background_transparent = value;
                 Settings.Default.Save();
 
                 UpdateGameInfo();

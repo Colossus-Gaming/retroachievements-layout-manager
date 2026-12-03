@@ -38,9 +38,9 @@ namespace Retro_Achievement_Tracker.Forms
         {
             webView21.ExecuteScriptAsync("assignJavaScriptVariables();");
         }
-        public void SetWindowBackgroundColor(string value)
+        public void SetWindowBackgroundColor(string value, bool transparent)
         {
-            webView21.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", value));
+            MediaHelper.SetWindowBackground(this, webView21, value, transparent);
         }
         public void AddAchievement(Achievement achievement, int xCoord, int yCoord)
         {

@@ -1978,6 +1978,17 @@ namespace Retro_Achievement_Tracker
                 IsChanging = false;
             }
         }
+        private void RecentAchievementsBelowLineComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!IsChanging)
+            {
+                IsChanging = true;
+
+                RecentUnlocksController.Instance.BelowLine = (string)recentAchievementsBelowLineComboBox.SelectedItem;
+
+                IsChanging = false;
+            }
+        }
         private void FeatureEnablementCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (!IsChanging)
@@ -2030,6 +2041,33 @@ namespace Retro_Achievement_Tracker
                         break;
                     case "recentAchievementsBorderCheckBox":
                         RecentUnlocksController.Instance.BorderEnabled = checkBox.Checked;
+                        break;
+                    case "recentAchievementsLocalTimeCheckBox":
+                        RecentUnlocksController.Instance.LocalTime = checkBox.Checked;
+                        break;
+                    case "focusBackgroundTransparentCheckBox":
+                        FocusController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "alertsBackgroundTransparentCheckBox":
+                        AlertsController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "userInfoBackgroundTransparentCheckBox":
+                        UserInfoController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "gameInfoBackgroundTransparentCheckBox":
+                        GameInfoController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "gameProgressBackgroundTransparentCheckBox":
+                        GameProgressController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "recentAchievementsBackgroundTransparentCheckBox":
+                        RecentUnlocksController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "achievementListBackgroundTransparentCheckBox":
+                        AchievementListController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "relatedMediaBackgroundTransparentCheckBox":
+                        RelatedMediaController.Instance.WindowTransparent = checkBox.Checked;
                         break;
                     case "focusTitleOutlineCheckBox":
                         if (FocusController.Instance.AdvancedSettingsEnabled)
@@ -3901,6 +3939,15 @@ namespace Retro_Achievement_Tracker
             achievementListBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(AchievementListController.Instance.WindowBackgroundColor);
             relatedMediaBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(RelatedMediaController.Instance.WindowBackgroundColor);
 
+            focusBackgroundTransparentCheckBox.Checked = FocusController.Instance.WindowTransparent;
+            alertsBackgroundTransparentCheckBox.Checked = AlertsController.Instance.WindowTransparent;
+            userInfoBackgroundTransparentCheckBox.Checked = UserInfoController.Instance.WindowTransparent;
+            gameInfoBackgroundTransparentCheckBox.Checked = GameInfoController.Instance.WindowTransparent;
+            gameProgressBackgroundTransparentCheckBox.Checked = GameProgressController.Instance.WindowTransparent;
+            recentAchievementsBackgroundTransparentCheckBox.Checked = RecentUnlocksController.Instance.WindowTransparent;
+            achievementListBackgroundTransparentCheckBox.Checked = AchievementListController.Instance.WindowTransparent;
+            relatedMediaBackgroundTransparentCheckBox.Checked = RelatedMediaController.Instance.WindowTransparent;
+
             /*
              * Window Static Sizes
              */
@@ -4256,6 +4303,9 @@ namespace Retro_Achievement_Tracker
              */
             recentAchievementsAutoScrollCheckBox.Checked = RecentUnlocksController.Instance.AutoScroll;
             achievementListAutoScrollCheckBox.Checked = AchievementListController.Instance.AutoScroll;
+
+            recentAchievementsBelowLineComboBox.SelectedItem = RecentUnlocksController.Instance.BelowLine;
+            recentAchievementsLocalTimeCheckBox.Checked = RecentUnlocksController.Instance.LocalTime;
 
             UpdateAdvancedSettings();
             UpdateAlertsEnabledControls();

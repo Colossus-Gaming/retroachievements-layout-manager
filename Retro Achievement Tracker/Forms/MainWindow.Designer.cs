@@ -138,6 +138,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox11 = new System.Windows.Forms.PictureBox();
             this.panel54 = new System.Windows.Forms.Panel();
             this.focusBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.focusBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label102 = new System.Windows.Forms.Label();
             this.panel55 = new System.Windows.Forms.Panel();
             this.focusTitleLabel = new System.Windows.Forms.Label();
@@ -195,6 +196,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox20 = new System.Windows.Forms.PictureBox();
             this.panel73 = new System.Windows.Forms.Panel();
             this.alertsBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.alertsBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label124 = new System.Windows.Forms.Label();
             this.panel74 = new System.Windows.Forms.Panel();
             this.alertsTitleLabel = new System.Windows.Forms.Label();
@@ -299,6 +301,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox3 = new System.Windows.Forms.PictureBox();
             this.panel5 = new System.Windows.Forms.Panel();
             this.userInfoBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.userInfoBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label3 = new System.Windows.Forms.Label();
             this.panel6 = new System.Windows.Forms.Panel();
             this.userInfoNamesLabel = new System.Windows.Forms.Label();
@@ -379,6 +382,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox9 = new System.Windows.Forms.PictureBox();
             this.panel44 = new System.Windows.Forms.Panel();
             this.gameInfoBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.gameInfoBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label83 = new System.Windows.Forms.Label();
             this.panel45 = new System.Windows.Forms.Panel();
             this.gameInfoNamesLabel = new System.Windows.Forms.Label();
@@ -430,6 +434,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox6 = new System.Windows.Forms.PictureBox();
             this.panel18 = new System.Windows.Forms.Panel();
             this.gameProgressBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.gameProgressBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label47 = new System.Windows.Forms.Label();
             this.panel19 = new System.Windows.Forms.Panel();
             this.gameProgressNamesLabel = new System.Windows.Forms.Label();
@@ -486,6 +491,9 @@ namespace Retro_Achievement_Tracker
             this.label155 = new System.Windows.Forms.Label();
             this.pictureBox15 = new System.Windows.Forms.PictureBox();
             this.recentAchievementsAutoScrollCheckBox = new System.Windows.Forms.CheckBox();
+            this.recentAchievementsBelowLineLabel = new System.Windows.Forms.Label();
+            this.recentAchievementsBelowLineComboBox = new System.Windows.Forms.ComboBox();
+            this.recentAchievementsLocalTimeCheckBox = new System.Windows.Forms.CheckBox();
             this.panel99 = new System.Windows.Forms.Panel();
             this.recentAchievementsLinePanel = new System.Windows.Forms.Panel();
             this.label16 = new System.Windows.Forms.Label();
@@ -524,6 +532,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox23 = new System.Windows.Forms.PictureBox();
             this.panel107 = new System.Windows.Forms.Panel();
             this.recentAchievementsBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.recentAchievementsBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label146 = new System.Windows.Forms.Label();
             this.panel108 = new System.Windows.Forms.Panel();
             this.recentAchievementsTitleLabel = new System.Windows.Forms.Label();
@@ -556,6 +565,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox16 = new System.Windows.Forms.PictureBox();
             this.panel114 = new System.Windows.Forms.Panel();
             this.achievementListBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.achievementListBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label156 = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
             this.checkForUpdatesButton = new System.Windows.Forms.Button();
@@ -577,6 +587,7 @@ namespace Retro_Achievement_Tracker
             this.pictureBox22 = new System.Windows.Forms.PictureBox();
             this.panel123 = new System.Windows.Forms.Panel();
             this.relatedMediaBackgroundColorPictureBox = new System.Windows.Forms.PictureBox();
+            this.relatedMediaBackgroundTransparentCheckBox = new System.Windows.Forms.CheckBox();
             this.label92 = new System.Windows.Forms.Label();
             this.panel124 = new System.Windows.Forms.Panel();
             this.relatedMediaLBCartFrontRadioButton = new System.Windows.Forms.RadioButton();
@@ -2522,6 +2533,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel54.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(26)))), ((int)(((byte)(26)))));
             this.panel54.Controls.Add(this.focusBackgroundColorPictureBox);
+            this.panel54.Controls.Add(this.focusBackgroundTransparentCheckBox);
             this.panel54.Controls.Add(this.label102);
             this.panel54.Location = new System.Drawing.Point(3, 95);
             this.panel54.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -2540,6 +2552,21 @@ namespace Retro_Achievement_Tracker
             this.focusBackgroundColorPictureBox.TabIndex = 42;
             this.focusBackgroundColorPictureBox.TabStop = false;
             this.focusBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // focusBackgroundTransparentCheckBox
+            // 
+            this.focusBackgroundTransparentCheckBox.AutoSize = true;
+            this.focusBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.focusBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.focusBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.focusBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.focusBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.focusBackgroundTransparentCheckBox.Name = "focusBackgroundTransparentCheckBox";
+            this.focusBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.focusBackgroundTransparentCheckBox.TabIndex = 43;
+            this.focusBackgroundTransparentCheckBox.Text = "Transparent";
+            this.focusBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.focusBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label102
             // 
@@ -3347,6 +3374,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel73.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
             this.panel73.Controls.Add(this.alertsBackgroundColorPictureBox);
+            this.panel73.Controls.Add(this.alertsBackgroundTransparentCheckBox);
             this.panel73.Controls.Add(this.label124);
             this.panel73.Location = new System.Drawing.Point(3, 95);
             this.panel73.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -3365,6 +3393,21 @@ namespace Retro_Achievement_Tracker
             this.alertsBackgroundColorPictureBox.TabIndex = 42;
             this.alertsBackgroundColorPictureBox.TabStop = false;
             this.alertsBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // alertsBackgroundTransparentCheckBox
+            // 
+            this.alertsBackgroundTransparentCheckBox.AutoSize = true;
+            this.alertsBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.alertsBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.alertsBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.alertsBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.alertsBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.alertsBackgroundTransparentCheckBox.Name = "alertsBackgroundTransparentCheckBox";
+            this.alertsBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.alertsBackgroundTransparentCheckBox.TabIndex = 43;
+            this.alertsBackgroundTransparentCheckBox.Text = "Transparent";
+            this.alertsBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.alertsBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label124
             // 
@@ -4655,6 +4698,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
             this.panel5.Controls.Add(this.userInfoBackgroundColorPictureBox);
+            this.panel5.Controls.Add(this.userInfoBackgroundTransparentCheckBox);
             this.panel5.Controls.Add(this.label3);
             this.panel5.Location = new System.Drawing.Point(3, 95);
             this.panel5.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -4673,6 +4717,21 @@ namespace Retro_Achievement_Tracker
             this.userInfoBackgroundColorPictureBox.TabIndex = 42;
             this.userInfoBackgroundColorPictureBox.TabStop = false;
             this.userInfoBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // userInfoBackgroundTransparentCheckBox
+            // 
+            this.userInfoBackgroundTransparentCheckBox.AutoSize = true;
+            this.userInfoBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.userInfoBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.userInfoBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.userInfoBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.userInfoBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.userInfoBackgroundTransparentCheckBox.Name = "userInfoBackgroundTransparentCheckBox";
+            this.userInfoBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.userInfoBackgroundTransparentCheckBox.TabIndex = 43;
+            this.userInfoBackgroundTransparentCheckBox.Text = "Transparent";
+            this.userInfoBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.userInfoBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label3
             // 
@@ -5691,6 +5750,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel44.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
             this.panel44.Controls.Add(this.gameInfoBackgroundColorPictureBox);
+            this.panel44.Controls.Add(this.gameInfoBackgroundTransparentCheckBox);
             this.panel44.Controls.Add(this.label83);
             this.panel44.Location = new System.Drawing.Point(3, 95);
             this.panel44.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -5709,6 +5769,21 @@ namespace Retro_Achievement_Tracker
             this.gameInfoBackgroundColorPictureBox.TabIndex = 42;
             this.gameInfoBackgroundColorPictureBox.TabStop = false;
             this.gameInfoBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // gameInfoBackgroundTransparentCheckBox
+            // 
+            this.gameInfoBackgroundTransparentCheckBox.AutoSize = true;
+            this.gameInfoBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.gameInfoBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.gameInfoBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.gameInfoBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.gameInfoBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.gameInfoBackgroundTransparentCheckBox.Name = "gameInfoBackgroundTransparentCheckBox";
+            this.gameInfoBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.gameInfoBackgroundTransparentCheckBox.TabIndex = 43;
+            this.gameInfoBackgroundTransparentCheckBox.Text = "Transparent";
+            this.gameInfoBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.gameInfoBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label83
             // 
@@ -6379,6 +6454,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel18.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
             this.panel18.Controls.Add(this.gameProgressBackgroundColorPictureBox);
+            this.panel18.Controls.Add(this.gameProgressBackgroundTransparentCheckBox);
             this.panel18.Controls.Add(this.label47);
             this.panel18.Location = new System.Drawing.Point(3, 95);
             this.panel18.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -6397,6 +6473,21 @@ namespace Retro_Achievement_Tracker
             this.gameProgressBackgroundColorPictureBox.TabIndex = 42;
             this.gameProgressBackgroundColorPictureBox.TabStop = false;
             this.gameProgressBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // gameProgressBackgroundTransparentCheckBox
+            // 
+            this.gameProgressBackgroundTransparentCheckBox.AutoSize = true;
+            this.gameProgressBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.gameProgressBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.gameProgressBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.gameProgressBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.gameProgressBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.gameProgressBackgroundTransparentCheckBox.Name = "gameProgressBackgroundTransparentCheckBox";
+            this.gameProgressBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.gameProgressBackgroundTransparentCheckBox.TabIndex = 43;
+            this.gameProgressBackgroundTransparentCheckBox.Text = "Transparent";
+            this.gameProgressBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.gameProgressBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label47
             // 
@@ -7083,10 +7174,13 @@ namespace Retro_Achievement_Tracker
             this.panel113.Controls.Add(this.recentAchievementsMaxListNumericUpDown);
             this.panel113.Controls.Add(this.recentAchievementsMaxListLabel);
             this.panel113.Controls.Add(this.recentAchievementsAutoScrollCheckBox);
+            this.panel113.Controls.Add(this.recentAchievementsBelowLineLabel);
+            this.panel113.Controls.Add(this.recentAchievementsBelowLineComboBox);
+            this.panel113.Controls.Add(this.recentAchievementsLocalTimeCheckBox);
             this.panel113.Location = new System.Drawing.Point(6, 5);
             this.panel113.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.panel113.Name = "panel113";
-            this.panel113.Size = new System.Drawing.Size(434, 98);
+            this.panel113.Size = new System.Drawing.Size(434, 170);
             this.panel113.TabIndex = 10083;
             // 
             // label155
@@ -7126,6 +7220,52 @@ namespace Retro_Achievement_Tracker
             this.recentAchievementsAutoScrollCheckBox.Text = "Auto-scroll";
             this.recentAchievementsAutoScrollCheckBox.UseVisualStyleBackColor = false;
             this.recentAchievementsAutoScrollCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
+            // 
+            // recentAchievementsBelowLineLabel
+            // 
+            this.recentAchievementsBelowLineLabel.AutoSize = true;
+            this.recentAchievementsBelowLineLabel.BackColor = System.Drawing.Color.Transparent;
+            this.recentAchievementsBelowLineLabel.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.recentAchievementsBelowLineLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.recentAchievementsBelowLineLabel.Location = new System.Drawing.Point(4, 101);
+            this.recentAchievementsBelowLineLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.recentAchievementsBelowLineLabel.Name = "recentAchievementsBelowLineLabel";
+            this.recentAchievementsBelowLineLabel.Size = new System.Drawing.Size(145, 25);
+            this.recentAchievementsBelowLineLabel.TabIndex = 10071;
+            this.recentAchievementsBelowLineLabel.Text = "Below Line";
+            // 
+            // recentAchievementsBelowLineComboBox
+            // 
+            this.recentAchievementsBelowLineComboBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.recentAchievementsBelowLineComboBox.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.recentAchievementsBelowLineComboBox.ForeColor = System.Drawing.Color.White;
+            this.recentAchievementsBelowLineComboBox.FormattingEnabled = true;
+            this.recentAchievementsBelowLineComboBox.Items.AddRange(new object[] {
+            "Date",
+            "Description",
+            "Nothing"});
+            this.recentAchievementsBelowLineComboBox.Location = new System.Drawing.Point(190, 97);
+            this.recentAchievementsBelowLineComboBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.recentAchievementsBelowLineComboBox.Name = "recentAchievementsBelowLineComboBox";
+            this.recentAchievementsBelowLineComboBox.Size = new System.Drawing.Size(225, 28);
+            this.recentAchievementsBelowLineComboBox.TabIndex = 10072;
+            this.recentAchievementsBelowLineComboBox.SelectedIndexChanged += new System.EventHandler(this.RecentAchievementsBelowLineComboBox_SelectedIndexChanged);
+            // 
+            // recentAchievementsLocalTimeCheckBox
+            // 
+            this.recentAchievementsLocalTimeCheckBox.AutoSize = true;
+            this.recentAchievementsLocalTimeCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.recentAchievementsLocalTimeCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.recentAchievementsLocalTimeCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.recentAchievementsLocalTimeCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.recentAchievementsLocalTimeCheckBox.Location = new System.Drawing.Point(4, 133);
+            this.recentAchievementsLocalTimeCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.recentAchievementsLocalTimeCheckBox.Name = "recentAchievementsLocalTimeCheckBox";
+            this.recentAchievementsLocalTimeCheckBox.Size = new System.Drawing.Size(147, 29);
+            this.recentAchievementsLocalTimeCheckBox.TabIndex = 10073;
+            this.recentAchievementsLocalTimeCheckBox.Text = "Local Time";
+            this.recentAchievementsLocalTimeCheckBox.UseVisualStyleBackColor = false;
+            this.recentAchievementsLocalTimeCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // panel99
             // 
@@ -7624,6 +7764,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel107.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
             this.panel107.Controls.Add(this.recentAchievementsBackgroundColorPictureBox);
+            this.panel107.Controls.Add(this.recentAchievementsBackgroundTransparentCheckBox);
             this.panel107.Controls.Add(this.label146);
             this.panel107.Location = new System.Drawing.Point(3, 95);
             this.panel107.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -7642,6 +7783,21 @@ namespace Retro_Achievement_Tracker
             this.recentAchievementsBackgroundColorPictureBox.TabIndex = 42;
             this.recentAchievementsBackgroundColorPictureBox.TabStop = false;
             this.recentAchievementsBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // recentAchievementsBackgroundTransparentCheckBox
+            // 
+            this.recentAchievementsBackgroundTransparentCheckBox.AutoSize = true;
+            this.recentAchievementsBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.recentAchievementsBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.recentAchievementsBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.recentAchievementsBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.recentAchievementsBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.recentAchievementsBackgroundTransparentCheckBox.Name = "recentAchievementsBackgroundTransparentCheckBox";
+            this.recentAchievementsBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.recentAchievementsBackgroundTransparentCheckBox.TabIndex = 43;
+            this.recentAchievementsBackgroundTransparentCheckBox.Text = "Transparent";
+            this.recentAchievementsBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.recentAchievementsBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label146
             // 
@@ -8084,6 +8240,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel114.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
             this.panel114.Controls.Add(this.achievementListBackgroundColorPictureBox);
+            this.panel114.Controls.Add(this.achievementListBackgroundTransparentCheckBox);
             this.panel114.Controls.Add(this.label156);
             this.panel114.Location = new System.Drawing.Point(3, 95);
             this.panel114.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -8102,6 +8259,21 @@ namespace Retro_Achievement_Tracker
             this.achievementListBackgroundColorPictureBox.TabIndex = 42;
             this.achievementListBackgroundColorPictureBox.TabStop = false;
             this.achievementListBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // achievementListBackgroundTransparentCheckBox
+            // 
+            this.achievementListBackgroundTransparentCheckBox.AutoSize = true;
+            this.achievementListBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.achievementListBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.achievementListBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.achievementListBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.achievementListBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.achievementListBackgroundTransparentCheckBox.Name = "achievementListBackgroundTransparentCheckBox";
+            this.achievementListBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.achievementListBackgroundTransparentCheckBox.TabIndex = 43;
+            this.achievementListBackgroundTransparentCheckBox.Text = "Transparent";
+            this.achievementListBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.achievementListBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label156
             // 
@@ -8359,6 +8531,7 @@ namespace Retro_Achievement_Tracker
             // 
             this.panel123.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
             this.panel123.Controls.Add(this.relatedMediaBackgroundColorPictureBox);
+            this.panel123.Controls.Add(this.relatedMediaBackgroundTransparentCheckBox);
             this.panel123.Controls.Add(this.label92);
             this.panel123.Location = new System.Drawing.Point(3, 95);
             this.panel123.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -8377,6 +8550,21 @@ namespace Retro_Achievement_Tracker
             this.relatedMediaBackgroundColorPictureBox.TabIndex = 42;
             this.relatedMediaBackgroundColorPictureBox.TabStop = false;
             this.relatedMediaBackgroundColorPictureBox.Click += new System.EventHandler(this.FontColorPictureBox_Click);
+            // 
+            // relatedMediaBackgroundTransparentCheckBox
+            // 
+            this.relatedMediaBackgroundTransparentCheckBox.AutoSize = true;
+            this.relatedMediaBackgroundTransparentCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.relatedMediaBackgroundTransparentCheckBox.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.relatedMediaBackgroundTransparentCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(151)))), ((int)(((byte)(250)))));
+            this.relatedMediaBackgroundTransparentCheckBox.Location = new System.Drawing.Point(290, 3);
+            this.relatedMediaBackgroundTransparentCheckBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.relatedMediaBackgroundTransparentCheckBox.Name = "relatedMediaBackgroundTransparentCheckBox";
+            this.relatedMediaBackgroundTransparentCheckBox.Size = new System.Drawing.Size(165, 29);
+            this.relatedMediaBackgroundTransparentCheckBox.TabIndex = 43;
+            this.relatedMediaBackgroundTransparentCheckBox.Text = "Transparent";
+            this.relatedMediaBackgroundTransparentCheckBox.UseVisualStyleBackColor = true;
+            this.relatedMediaBackgroundTransparentCheckBox.CheckedChanged += new System.EventHandler(this.FeatureEnablementCheckBox_CheckedChanged);
             // 
             // label92
             // 
@@ -8904,6 +9092,7 @@ namespace Retro_Achievement_Tracker
             ((System.ComponentModel.ISupportInitialize)(this.focusDescriptionFontColorPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox11)).EndInit();
             this.panel54.ResumeLayout(false);
+            this.panel54.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.focusBackgroundColorPictureBox)).EndInit();
             this.panel55.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.focusTitleFontColorPictureBox)).EndInit();
@@ -8941,6 +9130,7 @@ namespace Retro_Achievement_Tracker
             ((System.ComponentModel.ISupportInitialize)(this.alertsDescriptionFontColorPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox20)).EndInit();
             this.panel73.ResumeLayout(false);
+            this.panel73.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.alertsBackgroundColorPictureBox)).EndInit();
             this.panel74.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.alertsTitleFontColorPictureBox)).EndInit();
@@ -9000,6 +9190,7 @@ namespace Retro_Achievement_Tracker
             ((System.ComponentModel.ISupportInitialize)(this.userInfoValuesFontColorPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).EndInit();
             this.panel5.ResumeLayout(false);
+            this.panel5.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.userInfoBackgroundColorPictureBox)).EndInit();
             this.panel6.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.userInfoNamesFontColorPictureBox)).EndInit();
@@ -9038,6 +9229,7 @@ namespace Retro_Achievement_Tracker
             ((System.ComponentModel.ISupportInitialize)(this.gameInfoValuesFontColorPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox9)).EndInit();
             this.panel44.ResumeLayout(false);
+            this.panel44.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gameInfoBackgroundColorPictureBox)).EndInit();
             this.panel45.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gameInfoNamesFontColorPictureBox)).EndInit();
@@ -9063,6 +9255,7 @@ namespace Retro_Achievement_Tracker
             ((System.ComponentModel.ISupportInitialize)(this.gameProgressValuesFontColorPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).EndInit();
             this.panel18.ResumeLayout(false);
+            this.panel18.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gameProgressBackgroundColorPictureBox)).EndInit();
             this.panel19.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gameProgressNamesFontColorPictureBox)).EndInit();
@@ -9115,6 +9308,7 @@ namespace Retro_Achievement_Tracker
             ((System.ComponentModel.ISupportInitialize)(this.recentAchievementsDateFontColorPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox23)).EndInit();
             this.panel107.ResumeLayout(false);
+            this.panel107.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.recentAchievementsBackgroundColorPictureBox)).EndInit();
             this.panel108.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.recentAchievementsTitleFontColorPictureBox)).EndInit();
@@ -9138,6 +9332,7 @@ namespace Retro_Achievement_Tracker
             this.panel112.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox16)).EndInit();
             this.panel114.ResumeLayout(false);
+            this.panel114.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.achievementListBackgroundColorPictureBox)).EndInit();
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
@@ -9153,6 +9348,7 @@ namespace Retro_Achievement_Tracker
             this.panel122.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox22)).EndInit();
             this.panel123.ResumeLayout(false);
+            this.panel123.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.relatedMediaBackgroundColorPictureBox)).EndInit();
             this.panel124.ResumeLayout(false);
             this.panel124.PerformLayout();
@@ -9241,6 +9437,7 @@ namespace Retro_Achievement_Tracker
         private NumericUpDown alertsCustomMasteryOutNumericUpDown;
         private NumericUpDown alertsCustomMasteryInNumericUpDown;
         private PictureBox userInfoBackgroundColorPictureBox;
+        private CheckBox userInfoBackgroundTransparentCheckBox;
         private PictureBox userInfoNamesFontOutlineColorPictureBox;
         private CheckBox userInfoNamesOutlineCheckBox;
         private NumericUpDown userInfoNamesFontOutlineNumericUpDown;
@@ -9252,6 +9449,9 @@ namespace Retro_Achievement_Tracker
         private PictureBox userInfoValuesFontColorPictureBox;
         private ComboBox userInfoValuesFontComboBox;
         private CheckBox recentAchievementsAutoScrollCheckBox;
+        private Label recentAchievementsBelowLineLabel;
+        private ComboBox recentAchievementsBelowLineComboBox;
+        private CheckBox recentAchievementsLocalTimeCheckBox;
         private CheckBox userInfoAdvancedCheckBox;
         private Label userInfoRatioLabel;
         private Label userInfoTruePointsLabel;
@@ -9348,6 +9548,7 @@ namespace Retro_Achievement_Tracker
         private PictureBox pictureBox6;
         private Panel panel18;
         private PictureBox gameProgressBackgroundColorPictureBox;
+        private CheckBox gameProgressBackgroundTransparentCheckBox;
         private Label label47;
         private Panel panel19;
         private Label gameProgressNamesLabel;
@@ -9424,6 +9625,7 @@ namespace Retro_Achievement_Tracker
         private PictureBox pictureBox9;
         private Panel panel44;
         private PictureBox gameInfoBackgroundColorPictureBox;
+        private CheckBox gameInfoBackgroundTransparentCheckBox;
         private Label label83;
         private Panel panel45;
         private Label gameInfoNamesLabel;
@@ -9480,6 +9682,7 @@ namespace Retro_Achievement_Tracker
         private PictureBox pictureBox11;
         private Panel panel54;
         private PictureBox focusBackgroundColorPictureBox;
+        private CheckBox focusBackgroundTransparentCheckBox;
         private Label label102;
         private Panel panel55;
         private Label focusTitleLabel;
@@ -9547,6 +9750,7 @@ namespace Retro_Achievement_Tracker
         private PictureBox pictureBox20;
         private Panel panel73;
         private PictureBox alertsBackgroundColorPictureBox;
+        private CheckBox alertsBackgroundTransparentCheckBox;
         private Label label124;
         private Panel panel74;
         private Label alertsTitleLabel;
@@ -9648,6 +9852,7 @@ namespace Retro_Achievement_Tracker
         private PictureBox pictureBox23;
         private Panel panel107;
         private PictureBox recentAchievementsBackgroundColorPictureBox;
+        private CheckBox recentAchievementsBackgroundTransparentCheckBox;
         private Label label146;
         private Panel panel108;
         private Label recentAchievementsTitleLabel;
@@ -9672,6 +9877,7 @@ namespace Retro_Achievement_Tracker
         private PictureBox pictureBox16;
         private Panel panel114;
         private PictureBox achievementListBackgroundColorPictureBox;
+        private CheckBox achievementListBackgroundTransparentCheckBox;
         private Label label156;
         private Panel panel113;
         private Label label155;
@@ -9707,6 +9913,7 @@ namespace Retro_Achievement_Tracker
         private PictureBox pictureBox22;
         private Panel panel123;
         private PictureBox relatedMediaBackgroundColorPictureBox;
+        private CheckBox relatedMediaBackgroundTransparentCheckBox;
         private Label label92;
         private PictureBox pictureBox19;
         private RadioButton relatedMediaRAScreenshotRadioButton;

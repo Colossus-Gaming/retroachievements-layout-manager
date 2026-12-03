@@ -72,7 +72,7 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public void SetAllSettings()
         {
-            UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+            UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
             if (AdvancedSettingsEnabled)
             {
@@ -149,7 +149,21 @@ namespace Retro_Achievement_Tracker.Controllers
 
                 if (IsOpen)
                 {
-                    UserInfoWindow.SetWindowBackgroundColor(value);
+                    UserInfoWindow.SetWindowBackgroundColor(value, WindowTransparent);
+                }
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.stats_window_background_transparent;
+            set
+            {
+                Settings.Default.stats_window_background_transparent = value;
+                Settings.Default.Save();
+
+                if (IsOpen)
+                {
+                    UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, value);
                 }
             }
         }
