@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml;
 using FontFamily = System.Drawing.FontFamily;
@@ -28,11 +29,22 @@ namespace Retro_Achievement_Tracker
         private int MaxCheevoCount = 0;
 
         private UserSummary UserSummary;
+        // The set the windows show (see ForSet). BaseGame is the whole game: core list plus every set.
         private GameInfo GameInfoAndProgress;
+        private GameInfo BaseGame;
+        private int SelectedSetId;
+        private ComboBox achievementSetComboBox;
+        private bool PopulatingSets;
 
         private Achievement CurrentlyViewingAchievement;
 
-        private List<Achievement> OldUnlockedAchievements;
+        private HashSet<int> OldUnlockedIds;
+        private DateTime LastPollUtc;
+        private int BackoffSeconds;
+
+        private const int PollSeconds = 30;
+        private string PollError;
+        private DateTime SetsRetryUtc;
 
         private Timer UserAndGameUpdateTimer;
 
@@ -72,6 +84,60 @@ namespace Retro_Achievement_Tracker
 
             AutoUpdate();
             InitializeComponent();
+            CreateAchievementSetSelector();
+        }
+
+        // Set selector (issue #43). Built in code rather than the Designer so it stays a small, mergeable change.
+        private void CreateAchievementSetSelector()
+        {
+            achievementSetComboBox = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(32, 32, 32),
+                ForeColor = Color.White,
+                Font = new Font("Verdana", 9F),
+                Location = new Point(164, 240),
+                Size = new Size(522, 24),
+                Visible = false
+            };
+            achievementSetComboBox.SelectedIndexChanged += AchievementSetComboBox_SelectedIndexChanged;
+            panel50.Controls.Add(achievementSetComboBox);
+        }
+
+        private List<Achievement> AllAchievements => BaseGame?.Sets != null
+            ? BaseGame.Sets.SelectMany(x => x.Achievements).ToList()
+            : BaseGame?.Achievements ?? new List<Achievement>();
+
+        private void PopulateAchievementSets()
+        {
+            PopulatingSets = true;
+
+            achievementSetComboBox.Items.Clear();
+            if (BaseGame?.Sets != null && BaseGame.Sets.Count > 1)
+            {
+                achievementSetComboBox.Items.AddRange(BaseGame.Sets.ToArray());
+                AchievementSet selected = BaseGame.Sets.FirstOrDefault(x => x.Id == SelectedSetId) ?? BaseGame.Sets[0];
+                achievementSetComboBox.SelectedItem = selected;
+                SelectedSetId = selected.Id;
+            }
+            achievementSetComboBox.Visible = achievementSetComboBox.Items.Count > 1;
+
+            PopulatingSets = false;
+        }
+
+        private void AchievementSetComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (PopulatingSets || BaseGame?.Sets == null || !(achievementSetComboBox.SelectedItem is AchievementSet set))
+                return;
+
+            SelectedSetId = set.Id;
+            GameInfoAndProgress = BaseGame.ForSet(set);
+
+            CurrentlyViewingAchievement = null;
+            CurrentlyViewingIndex = -1;
+
+            RefreshWindows(true);
         }
 
         private void CheckForUpdatesButton_Click(object sender, EventArgs e)
@@ -229,105 +295,223 @@ namespace Retro_Achievement_Tracker
 
             UserAndGameTimerCounter--;
 
-            UpdateActivePollingLabel(string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_COUNTDOWN, UserAndGameTimerCounter / 2));
+            int secondsLeft = UserAndGameTimerCounter / 2;
+            UpdateActivePollingLabel(PollError != null
+                ? PollError + " Retrying in " + secondsLeft + "..."
+                : string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_COUNTDOWN, secondsLeft));
+
+            if (UserAndGameTimerCounter > 0)
+                return;
+
+            UserAndGameUpdateTimer.Stop();
 
             try
             {
-                if (UserAndGameTimerCounter <= 0)
-                {
-                    UserAndGameUpdateTimer.Stop();
+                await Poll();
 
-                    if (UserSummary == null)
-                    {
-                        UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_USER_INFO);
-                        UserSummary = await RetroAchievementsAPIClient.GetUserSummary();
-
-                        UpdateUserInfo();
-                    }
-
-                    if (UserSummary != null && UserSummary.LastGameID > 0)
-                    {
-                        List<GameInfo> previouslyPlayed = await RetroAchievementsAPIClient.GetRecentlyPlayedGames();
-
-                        if (previouslyPlayed.Count > 0)
-                        {
-                            List<Achievement> recentlyUnlockedAchievements = await RetroAchievementsAPIClient.GetRecentAchievements();
-
-                            if (GameInfoAndProgress == null || !previouslyPlayed[0].Id.Equals(GameInfoAndProgress.Id) || recentlyUnlockedAchievements.Count(x => LockedAchievements.Contains(x)) > 0)
-                            {
-                                bool sameGame = GameInfoAndProgress != null && previouslyPlayed[0].Id.Equals(GameInfoAndProgress.Id);
-
-                                UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_GAME_INFO);
-                                GameInfoAndProgress = await RetroAchievementsAPIClient.GetGameInfoAndProgress(previouslyPlayed[0].Id);
-
-                                if (UpdateGameProgress(sameGame))
-                                {
-                                    UserRankAndScore userRankAndScore = await RetroAchievementsAPIClient.GetRankAndScore();
-
-                                    UserSummary.Rank = userRankAndScore.Rank;
-                                    UserSummary.TotalPoints = userRankAndScore.Score;
-
-                                    UpdateUserInfo();
-                                }
-                            }
-
-                            if (GameInfoAndProgress == null)
-                                ShouldRun = false;
-                        }
-
-                        if (ShouldRun)
-                            StartTimer();
-                        else
-                            StopButton_Click(null, null);
-                    }
-                }
+                PollError = null;
+                BackoffSeconds = 0;
             }
             catch (Exception ex)
             {
-                if (ex.Message.Contains("RA backend"))
+                // Never give up on an API error (#38): wait, honouring Retry-After on a 429, and double the wait
+                // up to 5 minutes while errors continue.
+                RAApiException apiException = ex as RAApiException;
+
+                BackoffSeconds = Math.Min(300, Math.Max(apiException?.RetryAfterSeconds ?? 0, BackoffSeconds == 0 ? 60 : BackoffSeconds * 2));
+                PollError = apiException != null ? "RA API error " + apiException.StatusCode + "." : "Can't reach RA.";
+
+                Console.WriteLine(ex);
+            }
+
+            if (ShouldRun)
+                StartTimer();
+            else
+                StopButton_Click(null, null);
+        }
+
+        // One poll. Steady state is two small v1 calls (current game, recent hardcore unlocks); unlocks are applied
+        // from that answer instead of re-fetching the game, which is only loaded when it changes.
+        private async Task Poll()
+        {
+            DateTime pollStartUtc = DateTime.UtcNow;
+
+            if (UserSummary == null)
+            {
+                UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_USER_INFO);
+                UserSummary = await RetroAchievementsAPIClient.GetUserSummary();
+
+                UpdateUserInfo();
+            }
+
+            List<GameInfo> previouslyPlayed = await RetroAchievementsAPIClient.GetRecentlyPlayedGames();
+
+            if (previouslyPlayed.Count == 0)
+                return;
+
+            long gameId = previouslyPlayed[0].Id;
+            bool sameGame = BaseGame != null && BaseGame.Id == gameId;
+            bool changed = !sameGame;
+            bool forceRefresh = false;
+
+            if (!sameGame)
+            {
+                await LoadGame(gameId);
+            }
+            else
+            {
+                // The window reaches back to the last good poll, so a backoff never loses an unlock.
+                int minutes = Math.Min(1440, (int)Math.Ceiling((pollStartUtc - LastPollUtc).TotalMinutes) + 1);
+                List<Achievement> recent = await RetroAchievementsAPIClient.GetRecentAchievements(minutes);
+
+                bool? applied = ApplyUnlocks(recent);
+
+                if (applied == null)
                 {
-                    ShouldRun = false;
-                    IsBooting = false;
+                    // An unlock of this game that no set knows: achievements were published mid-session.
+                    await LoadGame(gameId);
+                    applied = true;
+                }
+                changed = applied.Value;
 
-                    UpdateActivePollingLabel("API_GetGameInfoAndUserProgress is down.");
+                if (BaseGame.Sets == null && DateTime.UtcNow >= SetsRetryUtc)
+                {
+                    await LoadSets();
 
-                    if (PreviouslyPlayedGameId != 0)
-                        ManualSearchButton_Click(null, null);
+                    if (BaseGame.Sets != null)
+                    {
+                        // Unlocks that arrive with the sets happened earlier: show them, don't alert them.
+                        OldUnlockedIds?.UnionWith(AllAchievements.Where(x => x.DateEarned.HasValue).Select(x => x.Id));
+                        changed = forceRefresh = true;
+                    }
+                }
+            }
+
+            if (changed && UpdateGameProgress(sameGame, forceRefresh))
+            {
+                UserRankAndScore userRankAndScore = await RetroAchievementsAPIClient.GetRankAndScore();
+
+                UserSummary.Rank = userRankAndScore.Rank;
+                UserSummary.TotalPoints = userRankAndScore.Score;
+
+                UpdateUserInfo();
+            }
+
+            LastPollUtc = pollStartUtc;
+        }
+
+        private async Task LoadGame(long gameId)
+        {
+            UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_GAME_INFO);
+
+            BaseGame = await RetroAchievementsAPIClient.GetGameInfoAndProgress(gameId);
+            BaseGame.Achievements = BaseGame.Achievements ?? new List<Achievement>();
+            BaseGame.Achievements.ForEach(x =>
+            {
+                x.GameId = (int)BaseGame.Id;
+                x.GameTitle = BaseGame.Title;
+            });
+
+            await LoadSets();
+        }
+
+        // Attaches every achievement set (v2) to BaseGame. If v2 fails the game is tracked core-only, as before
+        // subsets existed, and this is retried at most every 5 minutes.
+        private async Task LoadSets()
+        {
+            try
+            {
+                List<AchievementSet> sets = await RetroAchievementsAPIClient.GetAchievementSets(BaseGame.Id);
+
+                if (!sets.Any(x => x.IsCore))
+                {
+                    BaseGame.Sets = null;
+                    return;
                 }
 
-                if (ShouldRun)
-                    StartTimer();
-                else
-                    StopButton_Click(null, null);
+                foreach (AchievementSet set in sets)
+                {
+                    if (set.IsCore)
+                    {
+                        set.Achievements = BaseGame.Achievements;
+                        set.Achievements.ForEach(x => x.SetId = set.Id);
+                        continue;
+                    }
+
+                    Dictionary<int, DateTime> unlocks = await RetroAchievementsAPIClient.GetSetUnlocks(set.Id);
+
+                    foreach (Achievement achievement in set.Achievements)
+                    {
+                        achievement.GameTitle = BaseGame.Title;
+                        achievement.DateEarned = unlocks.TryGetValue(achievement.Id, out DateTime unlockedAt) ? unlockedAt : (DateTime?)null;
+                    }
+                }
+
+                BaseGame.Sets = sets;
+            }
+            catch (Exception ex)
+            {
+                BaseGame.Sets = null;
+                SetsRetryUtc = DateTime.UtcNow.AddMinutes(5);
+
+                Console.WriteLine(ex);
             }
         }
 
-        private bool UpdateGameProgress(bool sameGame)
+        // Marks recent hardcore unlocks as earned. True if anything changed; null if an unlock of this game isn't in
+        // any known set, so the game has to be re-fetched.
+        private bool? ApplyUnlocks(List<Achievement> recent)
         {
-            bool needsUpdate = !sameGame;
+            Dictionary<int, Achievement> known = new Dictionary<int, Achievement>();
+            AllAchievements.ForEach(x => known[x.Id] = x);
+
+            bool changed = false;
+
+            foreach (Achievement unlock in recent)
+            {
+                if (known.TryGetValue(unlock.Id, out Achievement achievement))
+                {
+                    if (!achievement.DateEarned.HasValue)
+                    {
+                        achievement.DateEarned = unlock.DateEarned;
+                        changed = true;
+                    }
+                }
+                else if (unlock.GameId == BaseGame.Id)
+                {
+                    return null;
+                }
+            }
+            return changed;
+        }
+
+        private bool UpdateGameProgress(bool sameGame, bool forceRefresh = false)
+        {
+            bool needsUpdate = !sameGame || forceRefresh;
             bool triggeredUpdate = false;
 
             try
             {
-                PreviouslyPlayedGameId = GameInfoAndProgress.Id;
+                PreviouslyPlayedGameId = BaseGame.Id;
 
-                GameInfoAndProgress.Achievements?.ForEach(achievement =>
-                    {
-                        achievement.GameId = (int)GameInfoAndProgress.Id;
-                        achievement.GameTitle = GameInfoAndProgress.Title;
-                    });
+                if (!sameGame)
+                    SelectedSetId = 0;
 
-                if (sameGame)
+                PopulateAchievementSets();
+                GameInfoAndProgress = BaseGame.ForSet(BaseGame.Sets?.FirstOrDefault(x => x.Id == SelectedSetId));
+
+                // Detection runs over every set; the windows only show the selected one.
+                List<Achievement> allUnlocked = AllAchievements.FindAll(x => x.DateEarned.HasValue);
+
+                if (sameGame && OldUnlockedIds != null)
                 {
-                    List<Achievement> achievementNotificationList = UnlockedAchievements
-                                                                    .FindAll(unlockedAchievement => !OldUnlockedAchievements.Contains(unlockedAchievement))
-                                                                    .ToList();
+                    List<Achievement> achievementNotificationList = allUnlocked.FindAll(x => !OldUnlockedIds.Contains(x.Id));
 
                     achievementNotificationList.ForEach((achievement) => StreamLabelController.Instance.EnqueueAlert(achievement));
 
-                    if (achievementNotificationList.Count > 0 && UnlockedAchievements.Count > MaxCheevoCount)
+                    if (achievementNotificationList.Count > 0 && allUnlocked.Count > MaxCheevoCount)
                     {
-                        MaxCheevoCount = UnlockedAchievements.Count;
+                        MaxCheevoCount = allUnlocked.Count;
 
                         UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_CHEEVO_POP);
 
@@ -343,10 +527,16 @@ namespace Retro_Achievement_Tracker
                             if (LockedAchievements.Count > 0)
                                 FindNewFocus();
 
-                        if (AlertsController.Instance.MasteryAlertEnable && UnlockedAchievements.Count == GameInfoAndProgress.Achievements.Count && OldUnlockedAchievements.Count < GameInfoAndProgress.Achievements.Count)
+                        // The core set completing is the game's mastery; a subset completing gets its own mastery alert.
+                        foreach (AchievementSet set in BaseGame.Sets ?? new List<AchievementSet> { new AchievementSet { Achievements = BaseGame.Achievements } })
                         {
-                            AlertsController.Instance.EnqueueMasteryNotification(GameInfoAndProgress);
-                            StreamLabelController.Instance.EnqueueAlert(GameInfoAndProgress);
+                            if (AlertsController.Instance.MasteryAlertEnable && set.IsComplete && set.Achievements.Exists(x => achievementNotificationList.Contains(x)))
+                            {
+                                GameInfo mastered = BaseGame.ForSet(set);
+
+                                AlertsController.Instance.EnqueueMasteryNotification(mastered);
+                                StreamLabelController.Instance.EnqueueAlert(mastered);
+                            }
                         }
 
                         needsUpdate = true;
@@ -354,9 +544,9 @@ namespace Retro_Achievement_Tracker
                 }
                 else
                 {
-                    UpdateActivePollingLabel(string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_CHANGING_TITLE, GameInfoAndProgress.Title));
+                    UpdateActivePollingLabel(string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_CHANGING_TITLE, BaseGame.Title));
 
-                    MaxCheevoCount = UnlockedAchievements.Count;
+                    MaxCheevoCount = allUnlocked.Count;
 
                     CurrentlyViewingAchievement = null;
                     CurrentlyViewingIndex = -1;
@@ -369,23 +559,10 @@ namespace Retro_Achievement_Tracker
                     triggeredUpdate = true;
                 }
 
-                if (GameInfoAndProgress.Achievements != null && GameInfoAndProgress.Achievements.Count > 0 && needsUpdate)
-                {
-                    UpdateGameInfo();
-                    UpdateCurrentlyViewingAchievement();
+                if (needsUpdate)
+                    RefreshWindows(!sameGame);
 
-                    SetFocus();
-
-                    AchievementListController.Instance.UpdateAchievementList(UnlockedAchievements.ToList(), LockedAchievements.ToList(), !sameGame);
-
-                    RecentUnlocksController.Instance.SetAchievements(UnlockedAchievements.ToList());
-
-                    StreamLabelController.Instance.EnqueueRecentUnlocks(UnlockedAchievements.ToList());
-                    StreamLabelController.Instance.RunNotifications();
-                }
-
-                OldUnlockedAchievements = UnlockedAchievements.ToList();
-
+                OldUnlockedIds = new HashSet<int>(allUnlocked.Select(x => x.Id));
             }
             catch (Exception e)
             {
@@ -393,6 +570,25 @@ namespace Retro_Achievement_Tracker
             }
 
             return triggeredUpdate;
+        }
+
+        // Pushes the selected set to the main window, every overlay window and the stream labels.
+        private void RefreshWindows(bool newList)
+        {
+            if (GameInfoAndProgress?.Achievements == null || GameInfoAndProgress.Achievements.Count == 0)
+                return;
+
+            UpdateGameInfo();
+            UpdateCurrentlyViewingAchievement();
+
+            SetFocus();
+
+            AchievementListController.Instance.UpdateAchievementList(UnlockedAchievements.ToList(), LockedAchievements.ToList(), newList);
+
+            RecentUnlocksController.Instance.SetAchievements(UnlockedAchievements.ToList());
+
+            StreamLabelController.Instance.EnqueueRecentUnlocks(UnlockedAchievements.ToList());
+            StreamLabelController.Instance.RunNotifications();
         }
 
         private void FindNewFocus()
@@ -522,7 +718,9 @@ namespace Retro_Achievement_Tracker
         }
         private void StartTimer()
         {
-            UserAndGameTimerCounter = (IsStarting || IsBooting) ? 0 : 60;
+            // Only the first poll after Start runs at once. Auto-opening windows (IsBooting) used to reset this to 0
+            // on every 500 ms tick, firing a full poll per window and tripping RA's rate limit (#38, #46).
+            UserAndGameTimerCounter = IsStarting ? 0 : (BackoffSeconds > 0 ? BackoffSeconds : PollSeconds) * 2;
 
             UserAndGameUpdateTimer = new Timer
             {
@@ -628,7 +826,9 @@ namespace Retro_Achievement_Tracker
                 .FindAll(x => x.DateEarned.HasValue)
                 .ForEach(x => achievementUnlocks.Add(x.Id, x.DateEarned.Value));
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/game-progress/" + GameInfoAndProgress.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
+            // A subset view shares the base game id: only the core view may write the game's progress file.
+            if (BaseGame == null || ReferenceEquals(GameInfoAndProgress, BaseGame))
+                File.WriteAllText(@Directory.GetCurrentDirectory() + "/game-progress/" + GameInfoAndProgress.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
 
             RelatedMediaController.Instance.RABadgeIconURI = GameInfoAndProgress.BadgeUri;
             RelatedMediaController.Instance.RATitleScreenURI = GameInfoAndProgress.ImageTitle;
@@ -671,6 +871,11 @@ namespace Retro_Achievement_Tracker
             IsStarting = true;
 
             RetroAchievementsAPIClient = new RetroAchievementAPIClient(usernameTextBox.Text, apiKeyTextBox.Text);
+
+            // Re-load the game on Start: unlocks made while stopped are outside the recent-unlocks window.
+            BaseGame = null;
+            BackoffSeconds = 0;
+            PollError = null;
 
             ShouldRun = true;
 

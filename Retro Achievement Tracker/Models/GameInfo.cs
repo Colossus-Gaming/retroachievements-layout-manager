@@ -265,6 +265,23 @@ namespace Retro_Achievement_Tracker.Models
         }
         public DateTime? LastPlayed { get; set; }
 
+        // Every achievement set of the game, core first (issue #43). Null until v2 answered; core-only then.
+        public List<AchievementSet> Sets { get; set; }
+
+        // The same game seen through one set: what the windows show when that set is selected.
+        public GameInfo ForSet(AchievementSet set)
+        {
+            if (set == null || set.IsCore)
+            {
+                return this;
+            }
+            GameInfo view = (GameInfo)MemberwiseClone();
+            view.Title = Title + " [Subset - " + set.Title + "]";
+            view.BadgeUri = set.BadgeUri ?? BadgeUri;
+            view.Achievements = set.Achievements;
+            return view;
+        }
+
         public int CompareTo(GameInfo other)
         {
             if (other == null || !other.LastPlayed.HasValue)
@@ -277,6 +294,17 @@ namespace Retro_Achievement_Tracker.Models
             }
             return other.LastPlayed.Value.CompareTo(LastPlayed.Value);
         }
+    }
+    public class AchievementSet
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public string Type { get; set; } = "core";
+        public string BadgeUri { get; set; }
+        public List<Achievement> Achievements { get; set; } = new List<Achievement>();
+        public bool IsCore => Type == "core";
+        public bool IsComplete => Achievements.Count > 0 && Achievements.TrueForAll(x => x.DateEarned.HasValue);
+        public override string ToString() => IsCore ? "Core Set" : char.ToUpperInvariant(Type[0]) + Type.Substring(1) + " Set: " + Title;
     }
     public class Claim
     {
