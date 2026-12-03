@@ -87,9 +87,12 @@ namespace Retro_Achievement_Tracker
             AutoUpdate();
             InitializeComponent();
             CreateAchievementSetSelector();
+            CreateSubsetAlertTab();
         }
 
         // Set selector (issue #43). Built in code rather than the Designer so it stays a small, mergeable change.
+        // It goes under the last Game Info row, placed from that row's bounds: the Designer has already scaled
+        // them to the display, so fixed coordinates would land outside the panel.
         private void CreateAchievementSetSelector()
         {
             achievementSetComboBox = new ComboBox
@@ -99,8 +102,8 @@ namespace Retro_Achievement_Tracker
                 BackColor = Color.FromArgb(32, 32, 32),
                 ForeColor = Color.White,
                 Font = new Font("Verdana", 9F),
-                Location = new Point(164, 240),
-                Size = new Size(522, 24),
+                Location = new Point(panel117.Left, panel117.Bottom + 3),
+                Width = panel117.Width,
                 Visible = false
             };
             achievementSetComboBox.SelectedIndexChanged += AchievementSetComboBox_SelectedIndexChanged;

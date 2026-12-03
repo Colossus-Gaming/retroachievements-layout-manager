@@ -761,5 +761,44 @@
     <Setting Name="rich_presence_window_background_transparent" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
+    <Setting Name="alerts_subset_enable" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="alerts_subset_title_color" Type="System.String" Scope="User">
+      <Value Profile="(Default)">#B57EDC</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_enable" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_file" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="alerts_subset_custom_x" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">0</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_y" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">0</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_scale" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">1.00</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_in_time" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">300</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_out_time" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">300</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_in_speed" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">500</Value>
+    </Setting>
+    <Setting Name="alerts_subset_custom_out_speed" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">500</Value>
+    </Setting>
+    <Setting Name="alerts_subset_in_animation" Type="System.String" Scope="User">
+      <Value Profile="(Default)">STATIC</Value>
+    </Setting>
+    <Setting Name="alerts_subset_out_animation" Type="System.String" Scope="User">
+      <Value Profile="(Default)">UP</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

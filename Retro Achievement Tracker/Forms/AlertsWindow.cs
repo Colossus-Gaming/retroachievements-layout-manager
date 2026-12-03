@@ -41,6 +41,11 @@ namespace Retro_Achievement_Tracker.Forms
                 webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.custommastery", new FileInfo(AlertsController.Instance.CustomMasteryFile).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
             }
 
+            if (AlertsController.Instance.CustomSubsetEnabled && File.Exists(AlertsController.Instance.CustomSubsetFile))
+            {
+                webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.customsubset", new FileInfo(AlertsController.Instance.CustomSubsetFile).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
+            }
+
             webView21.CoreWebView2.WebMessageReceived += MessageReceived;
 
             webView21.NavigateToString(Resources.alerts_window);
@@ -64,6 +69,20 @@ namespace Retro_Achievement_Tracker.Forms
                 webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.custommastery", new FileInfo(file).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
                 webView21.NavigateToString(Resources.alerts_window);
             }
+        }
+        public void SetCustomSubsetDirectorMapping()
+        {
+            string file = AlertsController.Instance.CustomSubsetFile;
+            if (File.Exists(file))
+            {
+                webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.customsubset", new FileInfo(file).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
+                webView21.NavigateToString(Resources.alerts_window);
+            }
+        }
+        // A colour recolours the title for a subset alert; an empty string goes back to the core look.
+        public void SetAchievementSubset(string color)
+        {
+            webView21.ExecuteScriptAsync("setAchievementSubset(" + JsonConvert.SerializeObject(color) + ");");
         }
         private void MessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs args)
         {

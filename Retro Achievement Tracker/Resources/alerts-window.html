@@ -442,6 +442,11 @@
         function setAchievementVideo(video) {
             if ($("#achievement-video").attr('src') !== video) $("#achievement-video").attr('src', video);
         }
+        // Subset alerts (issue #43) show the title in their own colour; the stylesheet rule beats the inline font colour.
+        function setAchievementSubset(color) {
+            achievementElement.style.setProperty('--subset-color', color);
+            achievementElement.classList.toggle('subset', color !== '');
+        }
         function setMasteryVideo(video) {
             if ($("#mastery-video").attr('src') !== video) $("#mastery-video").attr('src', video);
         }
@@ -599,6 +604,10 @@
         }
     </script>
     <style id="achievement-style" type="text/css">
+        #achievement.subset #achievement-title {
+            color: var(--subset-color) !important;
+        }
+
         #achievement-title,
         #mastery-title {
             position: absolute;

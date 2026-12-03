@@ -3088,5 +3088,161 @@ namespace Retro_Achievement_Tracker.Properties {
                 this["rich_presence_window_background_transparent"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool alerts_subset_enable {
+            get {
+                return ((bool)(this["alerts_subset_enable"]));
+            }
+            set {
+                this["alerts_subset_enable"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("#B57EDC")]
+        public string alerts_subset_title_color {
+            get {
+                return ((string)(this["alerts_subset_title_color"]));
+            }
+            set {
+                this["alerts_subset_title_color"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool alerts_subset_custom_enable {
+            get {
+                return ((bool)(this["alerts_subset_custom_enable"]));
+            }
+            set {
+                this["alerts_subset_custom_enable"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string alerts_subset_custom_file {
+            get {
+                return ((string)(this["alerts_subset_custom_file"]));
+            }
+            set {
+                this["alerts_subset_custom_file"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int alerts_subset_custom_x {
+            get {
+                return ((int)(this["alerts_subset_custom_x"]));
+            }
+            set {
+                this["alerts_subset_custom_x"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int alerts_subset_custom_y {
+            get {
+                return ((int)(this["alerts_subset_custom_y"]));
+            }
+            set {
+                this["alerts_subset_custom_y"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1.00")]
+        public decimal alerts_subset_custom_scale {
+            get {
+                return ((decimal)(this["alerts_subset_custom_scale"]));
+            }
+            set {
+                this["alerts_subset_custom_scale"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("300")]
+        public int alerts_subset_custom_in_time {
+            get {
+                return ((int)(this["alerts_subset_custom_in_time"]));
+            }
+            set {
+                this["alerts_subset_custom_in_time"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("300")]
+        public int alerts_subset_custom_out_time {
+            get {
+                return ((int)(this["alerts_subset_custom_out_time"]));
+            }
+            set {
+                this["alerts_subset_custom_out_time"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("500")]
+        public int alerts_subset_custom_in_speed {
+            get {
+                return ((int)(this["alerts_subset_custom_in_speed"]));
+            }
+            set {
+                this["alerts_subset_custom_in_speed"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("500")]
+        public int alerts_subset_custom_out_speed {
+            get {
+                return ((int)(this["alerts_subset_custom_out_speed"]));
+            }
+            set {
+                this["alerts_subset_custom_out_speed"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("STATIC")]
+        public string alerts_subset_in_animation {
+            get {
+                return ((string)(this["alerts_subset_in_animation"]));
+            }
+            set {
+                this["alerts_subset_in_animation"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("UP")]
+        public string alerts_subset_out_animation {
+            get {
+                return ((string)(this["alerts_subset_out_animation"]));
+            }
+            set {
+                this["alerts_subset_out_animation"] = value;
+            }
+        }
     }
 }
