@@ -156,13 +156,21 @@ namespace Retro_Achievement_Tracker.Controllers
 
                 if (notificationRequest != null)
                 {
+                    // The custom file may have been moved or deleted since settings were applied: re-apply so the
+                    // video, position and width match the timing the alert is about to use.
                     if (notificationRequest.Achievement != null)
                     {
+                        if (UseCustomAchievement != AppliedCustomAchievement)
+                            SetAchievementSettings();
+
                         PlayingAchievement = true;
                         AlertsWindow.StartAchievementAlert(notificationRequest.Achievement);
                     }
                     else if (notificationRequest.GameInfoAndProgress != null)
                     {
+                        if (UseCustomMastery != AppliedCustomMastery)
+                            SetMasterySettings();
+
                         PlayingAchievement = false;
                         AlertsWindow.StartMasteryAlert(notificationRequest.GameInfoAndProgress);
                     }
@@ -193,8 +201,19 @@ namespace Retro_Achievement_Tracker.Controllers
             int masteryInTime = MasteryInTime;
             int masteryOutTime = MasteryOutTime;
 
+            // Watchdog: a video that never plays or never sends "ended" (unsupported codec, page reloaded by a
+            // file change) would otherwise hold the queue forever.
+            long giveUpAfter = (PlayingAchievement ? achievementOutTime + achievementOutSpeed : masteryOutTime + masteryOutSpeed) + 15000;
+
             while (NotificationsStopwatch.IsRunning)
             {
+                if (NotificationsStopwatch.ElapsedMilliseconds > giveUpAfter)
+                {
+                    AnimationInPlayed = true;
+                    AnimationOutPlayed = true;
+                    IsPlaying = false;
+                }
+
                 if (AnimationOutPlayed && AnimationInPlayed && !IsPlaying)
                 {
                     NotificationsStopwatch.Stop();
@@ -326,7 +345,8 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public void SetAchievementSettings()
         {
-            bool useDefault = !UseCustomAchievement;
+            AppliedCustomAchievement = UseCustomAchievement;
+            bool useDefault = !AppliedCustomAchievement;
 
             AlertsWindow.SetAchievementVideo(!useDefault ? "https://appassets.customachievement/" + new FileInfo(CustomAchievementFile).Name : "https://appassets.video/achievement-notification.webm");
             AlertsWindow.SetAchievementLeft(!useDefault ? CustomAchievementX : -25);
@@ -335,7 +355,8 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public void SetMasterySettings()
         {
-            bool useDefault = !UseCustomMastery;
+            AppliedCustomMastery = UseCustomMastery;
+            bool useDefault = !AppliedCustomMastery;
 
             AlertsWindow.SetMasteryVideo(!useDefault ? "https://appassets.custommastery/" + new FileInfo(CustomMasteryFile).Name : "https://appassets.video/mastery-notification.webm");
             AlertsWindow.SetMasteryLeft(!useDefault ? CustomMasteryX : -25);
@@ -396,6 +417,8 @@ namespace Retro_Achievement_Tracker.Controllers
         // Enabled with a missing file must fall back to default everywhere (video, position and timing alike).
         private bool UseCustomAchievement => CustomAchievementEnabled && File.Exists(CustomAchievementFile);
         private bool UseCustomMastery => CustomMasteryEnabled && File.Exists(CustomMasteryFile);
+        private bool AppliedCustomAchievement;
+        private bool AppliedCustomMastery;
         private AnimationDirection MasteryOutDirection => UseCustomMastery ? MasteryAnimationOut : AnimationDirection.UP;
         private AnimationDirection MasteryInDirection => UseCustomMastery ? MasteryAnimationIn : AnimationDirection.STATIC;
         private AnimationDirection AchievementOutDirection => UseCustomAchievement ? AchievementAnimationOut : AnimationDirection.UP;

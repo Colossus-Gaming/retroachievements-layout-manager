@@ -1094,9 +1094,21 @@ namespace Retro_Achievement_Tracker
                     break;
             }
         }
+        // A file MediaToolkit can't read would play as a 0px-wide alert, so refuse it up front.
+        private bool PickCustomVideo()
+        {
+            if (openFileDialog1.ShowDialog() != DialogResult.OK)
+                return false;
+
+            if (MediaHelper.GetVideoWidth(openFileDialog1.FileName) > 0)
+                return true;
+
+            MessageBox.Show("This file can't be read as a video. Please pick a .webm video file.", "Custom Alert", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
         private void SelectCustomAchievementFile()
         {
-            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            if (PickCustomVideo())
             {
                 AlertsController.Instance.CustomAchievementFile = openFileDialog1.FileName;
             }
@@ -1108,7 +1120,7 @@ namespace Retro_Achievement_Tracker
         }
         private void SelectCustomMasteryFile()
         {
-            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            if (PickCustomVideo())
             {
                 AlertsController.Instance.CustomMasteryFile = openFileDialog1.FileName;
             }
