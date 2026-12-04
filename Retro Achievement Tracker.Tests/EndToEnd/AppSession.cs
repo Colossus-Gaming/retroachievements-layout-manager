@@ -14,8 +14,9 @@ using System.Threading;
 namespace Retro_Achievement_Tracker.Tests.EndToEnd
 {
     // The real app, launched against a FakeRa and driven over UI Automation. Each session gets its own working
-    // directory (stream labels, game progress) and WebView2 profile; the user.config folder the app creates for this
-    // exe is removed afterwards, so the user's settings for an installed copy are never touched.
+    // directory (stream labels, game progress) and WebView2 profile. .NET keys user.config to the exe's path, so the
+    // tests run the copy in their own output folder (never the app's bin\Debug, which a developer runs by hand with
+    // their own settings and key), and the settings folder that copy creates is removed afterwards.
     public sealed class AppSession : IDisposable
     {
         // User-scoped settings land in %LOCALAPPDATA%\Retro_Achievement_Tracker\<exe>_Url_<hash of the exe path>.
@@ -34,6 +35,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             WorkDir = Path.Combine(Path.GetTempPath(), "rat-e2e-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(WorkDir);
 
+            DeleteLeftoverTestSettings();
             settingsRootExisted = Directory.Exists(SettingsRoot);
             settingsBefore = new HashSet<string>(settingsRootExisted ? Directory.GetDirectories(SettingsRoot) : new string[0], StringComparer.OrdinalIgnoreCase);
 
@@ -70,15 +72,8 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             }
         }
 
-        // The app's own build output, so its .exe.config, images and videos are beside it.
-        private static string ExePath
-        {
-            get
-            {
-                string own = Path.GetFullPath(Path.Combine(TestContext.CurrentContext.TestDirectory, @"..\..\..\..\Retro Achievement Tracker\bin\Debug\Retro Achievement Tracker.exe"));
-                return File.Exists(own) ? own : Path.Combine(TestContext.CurrentContext.TestDirectory, "Retro Achievement Tracker.exe");
-            }
-        }
+        // The copy the build puts in the test output, with its .exe.config, images and videos.
+        private static string ExePath => Path.Combine(TestContext.CurrentContext.TestDirectory, "Retro Achievement Tracker.exe");
 
         // ---- Finding things ------------------------------------------------------------------------------------------
 
@@ -293,6 +288,20 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             // WebView2's own processes outlive the app by a moment and hold the profile open.
             DeleteWithRetry(WorkDir);
             TestContext.Progress.WriteLine("App closed and cleaned up in " + watch.ElapsedMilliseconds + " ms.");
+        }
+
+        // A run that crashed leaves its settings behind, and saved credentials would skip the app's first-run state.
+        // Only folders whose settings hold the fake key are the tests' own.
+        private static void DeleteLeftoverTestSettings()
+        {
+            if (!Directory.Exists(SettingsRoot))
+                return;
+
+            foreach (string config in Directory.GetFiles(SettingsRoot, "user.config", SearchOption.AllDirectories))
+            {
+                if (File.ReadAllText(config).Contains(FakeRa.ApiKey))
+                    DeleteWithRetry(Path.GetDirectoryName(Path.GetDirectoryName(config)));
+            }
         }
 
         private void DeleteNewSettings()
