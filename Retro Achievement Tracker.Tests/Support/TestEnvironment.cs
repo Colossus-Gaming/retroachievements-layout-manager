@@ -5,7 +5,7 @@ using System.Collections.Specialized;
 using System.Configuration;
 using System.IO;
 
-namespace Retro_Achievement_Tracker.Tests.Support
+namespace Retro_Achievement_Tracker.Tests
 {
     // Runs once around the whole test assembly: settings live in memory (nothing reaches user.config), and files
     // the app writes relative to the working directory (stream labels, game progress) land in a temp folder.
