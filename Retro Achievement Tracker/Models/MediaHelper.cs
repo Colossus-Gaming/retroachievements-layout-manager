@@ -1,5 +1,8 @@
 ﻿using Microsoft.Web.WebView2.WinForms;
+using System;
 using System.Drawing;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace Retro_Achievement_Tracker.Models
@@ -29,10 +32,77 @@ namespace Retro_Achievement_Tracker.Models
             form.BackColor = transparent ? TransparentKey : Color.Empty;
             form.TransparencyKey = transparent ? TransparentKey : Color.Empty;
             webView.DefaultBackgroundColor = transparent ? Color.Transparent : Color.White;
+            TransparentFrame.Set(form, transparent);
 
             // Controllers also call this before Show(), so the window never paints white first; the page comes later.
             if (webView.CoreWebView2 != null)
                 webView.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", transparent ? "transparent" : color));
+        }
+
+        // With the colour key on, Windows draws the window frame's outline two pixels wide, so its inner pixel lands on the
+        // edge of the client area: an OBS "client area" capture showed a faint line on the left, right and bottom, and the
+        // rounded bottom corners reached in further. While transparent, the client area moves in one pixel from the frame on
+        // those sides and the corners stay square. The title bar, moving and closing are unchanged. Windows 10 ignores the
+        // corner setting.
+        private sealed class TransparentFrame : NativeWindow
+        {
+            private static readonly ConditionalWeakTable<Form, TransparentFrame> frames = new ConditionalWeakTable<Form, TransparentFrame>();
+            private readonly Form form;
+            private bool inset;
+
+            public static void Set(Form form, bool transparent) => frames.GetValue(form, x => new TransparentFrame(x)).Apply(transparent, false);
+
+            private TransparentFrame(Form form)
+            {
+                this.form = form;
+                // Before Show() the window doesn't exist yet; it is also created again after some property changes.
+                form.HandleCreated += (sender, e) => { if (inset) Apply(true, true); };
+            }
+
+            private void Apply(bool transparent, bool created)
+            {
+                if (transparent == inset && !created)
+                    return;
+                inset = transparent;
+                if (!form.IsHandleCreated)
+                    return;
+                if (Handle != form.Handle)
+                {
+                    if (Handle != IntPtr.Zero)
+                        ReleaseHandle();
+                    AssignHandle(form.Handle);
+                }
+
+                int corners = inset ? DWMWCP_DONOTROUND : DWMWCP_DEFAULT;
+                DwmSetWindowAttribute(form.Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corners, sizeof(int));
+                // Asks for WM_NCCALCSIZE again, so the client area follows.
+                SetWindowPos(form.Handle, IntPtr.Zero, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                base.WndProc(ref m);
+                // lParam starts with the proposed client rectangle (alone, or as NCCALCSIZE_PARAMS.rgrc[0]).
+                if (m.Msg == WM_NCCALCSIZE && inset)
+                {
+                    RECT client = (RECT)Marshal.PtrToStructure(m.LParam, typeof(RECT));
+                    client.Left += 1;
+                    client.Right -= 1;
+                    client.Bottom -= 1;
+                    Marshal.StructureToPtr(client, m.LParam, false);
+                }
+            }
+
+            private const int WM_NCCALCSIZE = 0x0083;
+            private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWCP_DEFAULT = 0, DWMWCP_DONOTROUND = 1;
+            private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_FRAMECHANGED = 0x20;
+
+            [StructLayout(LayoutKind.Sequential)]
+            private struct RECT { public int Left, Top, Right, Bottom; }
+            [DllImport("dwmapi.dll")]
+            private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+            [DllImport("user32.dll")]
+            private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
         }
     }
 }

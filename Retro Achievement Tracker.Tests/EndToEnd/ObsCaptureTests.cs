@@ -68,6 +68,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
                         Shot transparent = await Capture(app, obs, scene, capture, true, outDir);
                         Assert.That(transparent.SeeThrough, Is.GreaterThan(0.5), "most of the window shows the scene behind it");
                         Assert.That(transparent.KeyColour, Is.Zero, "no #010001 left over from the colour key");
+                        Assert.That(transparent.Edges, Is.LessThan(0.001), "no line along the window's edges or in its corners (the frame's outline)");
 
                         Shot opaque = await Capture(app, obs, scene, capture, false, outDir);
                         Assert.That(opaque.SeeThrough, Is.LessThan(0.01), "the background colour is captured as is");
@@ -101,7 +102,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
 
         private class Shot
         {
-            public double SeeThrough, KeyColour;
+            public double SeeThrough, KeyColour, Edges;
         }
 
         // The capture's own pixels, alpha kept, plus the scene for a person to look at.
@@ -113,17 +114,23 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             await Screenshot(obs, scene, Path.Combine(outDir, "obs-scene-" + name + ".png"));
             using (Bitmap image = await Screenshot(obs, capture, Path.Combine(outDir, "obs-window-" + name + ".png")))
             {
-                int clear = 0, key = 0;
+                int clear = 0, key = 0, edges = 0, edgeLines = 0;
                 for (int y = 0; y < image.Height; y++)
                     for (int x = 0; x < image.Width; x++)
                     {
                         Color c = image.GetPixel(x, y);
                         if (c.A == 0) clear++;
                         else if (c.R == 1 && c.G == 0 && c.B == 1) key++;
+                        if (x == 0 || x == image.Width - 1 || y == 0 || y == image.Height - 1)
+                        {
+                            edges++;
+                            if (c.A > 0) edgeLines++;
+                        }
                     }
                 double total = image.Width * image.Height;
-                TestContext.Progress.WriteLine("{0}: {1}x{2}, {3:P0} see-through, {4:P0} key colour", name, image.Width, image.Height, clear / total, key / total);
-                return new Shot { SeeThrough = clear / total, KeyColour = key / total };
+                TestContext.Progress.WriteLine("{0}: {1}x{2}, {3:P0} see-through, {4:P0} key colour, {5:P0} of the edge pixels visible",
+                    name, image.Width, image.Height, clear / total, key / total, edgeLines / (double)edges);
+                return new Shot { SeeThrough = clear / total, KeyColour = key / total, Edges = edgeLines / (double)edges };
             }
         }
 

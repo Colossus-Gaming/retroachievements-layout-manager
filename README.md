@@ -152,7 +152,7 @@ Window for displaying game stats as it pertains to your progress. This includes 
 
 Add each window as a **Window Capture** and set its **Capture Method** to **Windows 10 (1903 and up)**. The windows draw with WebView2, which BitBlt can't see: BitBlt, and Automatic (which picks BitBlt for these windows), capture a plain rectangle.
 
-Check **Transparent** next to a window's background colour to make the background see-through in the capture, so the scene behind it shows without a chroma key. Unchecked, the background colour is captured as it is, for a Chroma Key filter. With Transparent on, a faint 1-pixel line can show along the window's left, right and bottom edges; crop it off in OBS (Alt+drag an edge) if it bothers you.
+Check **Transparent** next to a window's background colour to make the background see-through in the capture, so the scene behind it shows without a chroma key. Unchecked, the background colour is captured as it is, for a Chroma Key filter.
 
 ## Browser-Sensitive Icons
 
