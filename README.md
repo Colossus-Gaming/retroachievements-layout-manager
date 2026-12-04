@@ -254,3 +254,26 @@ Text files are generated in the `stream-labels` folder. There are individual fil
    "retroRatio":"3.27%"
 }
 ```
+
+## Building and Testing
+
+Build and test with Visual Studio 2022 or later (or its MSBuild), not `dotnet build`: the app is a .NET Framework 4.7.2 WinForms project.
+
+```powershell
+$msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
+$vstest  = "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestPlatform\vstest.console.exe"
+
+& $msbuild "Retro Achievement Tracker.Tests\Retro Achievement Tracker.Tests.csproj" -restore -p:Configuration=Debug
+& $vstest  "Retro Achievement Tracker.Tests\bin\Debug\net48\Retro Achievement Tracker.Tests.dll"
+```
+
+The tests never call RetroAchievements: `Support/FakeRa.cs` is a WireMock stand-in for the v1 and v2 endpoints the app uses. Test Explorer in Visual Studio runs them too.
+
+- Unit and integration tests run in-process. Settings are kept in memory and files are written to a temp folder, so your own settings and stream labels are left alone.
+- `TestCategory=Overlay` tests open the real overlay windows (WebView2) on the desktop. They need internet access, because the overlay pages load jQuery from a CDN.
+- `TestCategory=EndToEnd` tests launch the built app and drive it with FlaUI. Leave the desktop alone while they run. Skip them with `--TestCaseFilter:"TestCategory!=EndToEnd"`.
+
+The end-to-end tests use two environment variables that also work when running the app by hand:
+
+- `RAT_TEST_SERVER` sends every RetroAchievements, media and update request to another server.
+- `RAT_POLL_SECONDS` changes the 30 second poll interval.
