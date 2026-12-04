@@ -31,8 +31,6 @@ namespace Retro_Achievement_Tracker
     class RetroAchievementAPIClient
     {
         private static readonly HttpClient client = new HttpClient();
-        // v2 (JSON:API) lives on its own host and takes the same web API key in a header.
-        private static readonly HttpClient v2Client = new HttpClient { BaseAddress = new Uri("https://api.retroachievements.org/v2/") };
 
         // Sets and their achievement definitions per game, for as long as tracking runs (Start makes a new client):
         // they change far less often than anyone switches games, and re-fetching them is most of the v2 traffic.
@@ -42,11 +40,17 @@ namespace Retro_Achievement_Tracker
 
         private readonly string UserName;
         private readonly string ApiKey;
+        private readonly string V1Url;
+        // v2 (JSON:API) lives on its own host and takes the same web API key in a header.
+        private readonly Uri V2Url;
 
-        public RetroAchievementAPIClient(string username, string apiKey)
+        // serverUrl is for tests: one mock server that answers both v1 (/API/...) and v2 (/v2/...).
+        public RetroAchievementAPIClient(string username, string apiKey, string serverUrl = null)
         {
             UserName = username;
             ApiKey = apiKey;
+            V1Url = serverUrl ?? Constants.RETRO_ACHIEVEMENTS_URL;
+            V2Url = new Uri(serverUrl != null ? serverUrl + "/v2/" : Constants.RETRO_ACHIEVEMENTS_V2_URL);
 
             client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue
             {
@@ -56,7 +60,7 @@ namespace Retro_Achievement_Tracker
 
         private async Task<string> GetV1(string format, params object[] args)
         {
-            HttpResponseMessage httpResponseMessage = await client.GetAsync(string.Format(Constants.RETRO_ACHIEVEMENTS_URL + format, args));
+            HttpResponseMessage httpResponseMessage = await client.GetAsync(string.Format(V1Url + format, args));
 
             if (!httpResponseMessage.IsSuccessStatusCode)
             {
@@ -67,12 +71,12 @@ namespace Retro_Achievement_Tracker
 
         private async Task<JObject> GetV2(string relativeUrl)
         {
-            using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, relativeUrl))
+            using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, new Uri(V2Url, relativeUrl)))
             {
                 request.Headers.Add("X-API-Key", ApiKey);
                 request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.api+json"));
 
-                HttpResponseMessage response = await v2Client.SendAsync(request);
+                HttpResponseMessage response = await client.SendAsync(request);
 
                 if (!response.IsSuccessStatusCode)
                 {

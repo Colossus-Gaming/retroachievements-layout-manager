@@ -28,8 +28,8 @@ namespace Retro_Achievement_Tracker.Forms
         {
             await webView21.EnsureCoreWebView2Async(null);
 
-            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.images", @"images", CoreWebView2HostResourceAccessKind.DenyCors);
-            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.video", @"video", CoreWebView2HostResourceAccessKind.DenyCors);
+            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.images", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"images"), CoreWebView2HostResourceAccessKind.DenyCors);
+            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.video", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"video"), CoreWebView2HostResourceAccessKind.DenyCors);
 
             if (AlertsController.Instance.CustomAchievementEnabled && File.Exists(AlertsController.Instance.CustomAchievementFile))
             {

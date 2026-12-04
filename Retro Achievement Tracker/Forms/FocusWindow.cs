@@ -26,7 +26,7 @@ namespace Retro_Achievement_Tracker
         {
             await webView21.EnsureCoreWebView2Async(null);
 
-            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.tracker", @"images", CoreWebView2HostResourceAccessKind.DenyCors);
+            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.tracker", System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"images"), CoreWebView2HostResourceAccessKind.DenyCors);
             webView21.NavigateToString(Resources.focus_window);
         }
         protected override void OnClosed(EventArgs e)

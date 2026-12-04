@@ -2,10 +2,17 @@
 {
     public class Constants
     {
-        public static readonly string GITHUB_AUTO_UPDATE_URL = "https://github.com/Colossus-Gaming/retroachievements-layout-manager/releases/download/release-management/ra-layout-manager-release.xml";
-        public static readonly string RETRO_ACHIEVEMENTS_URL = "https://retroachievements.org";
-        public static readonly string RETRO_ACHIEVEMENTS_MEDIA_URL = "http://media.retroachievements.org";
-        public static readonly string RETRO_ACHIEVEMENTS_PROFILE_PIC_URL = "https://retroachievements.org/UserPic/{0}.png";
+        // The end-to-end tests run the app against a mock server: when RAT_TEST_SERVER is set, every RA, media and
+        // update request goes there instead.
+        private static readonly string TEST_SERVER = System.Environment.GetEnvironmentVariable("RAT_TEST_SERVER");
+
+        public static readonly string GITHUB_AUTO_UPDATE_URL = TEST_SERVER != null ? TEST_SERVER + "/update.xml" : "https://github.com/Colossus-Gaming/retroachievements-layout-manager/releases/download/release-management/ra-layout-manager-release.xml";
+        public static readonly string RETRO_ACHIEVEMENTS_URL = TEST_SERVER ?? "https://retroachievements.org";
+        public static readonly string RETRO_ACHIEVEMENTS_V2_URL = (TEST_SERVER ?? "https://api.retroachievements.org") + "/v2/";
+        public static readonly string RETRO_ACHIEVEMENTS_MEDIA_URL = TEST_SERVER ?? "http://media.retroachievements.org";
+        public static readonly string RETRO_ACHIEVEMENTS_PROFILE_PIC_URL = RETRO_ACHIEVEMENTS_URL + "/UserPic/{0}.png";
+        // Seconds between polls; the end-to-end tests shorten it with RAT_POLL_SECONDS.
+        public static readonly int POLL_SECONDS = int.TryParse(System.Environment.GetEnvironmentVariable("RAT_POLL_SECONDS"), out int seconds) && seconds > 0 ? seconds : 30;
 
         public static readonly string RETRO_ACHIEVEMENTS_API_GET_USER = "/API/API_GetUserSummary.php?z={0}&y={1}&u={2}&g=1&a=1";
         public static readonly string RETRO_ACHIEVEMENTS_API_GET_RECENTLY_PLAYED = "/API/API_GetUserRecentlyPlayedGames.php?z={0}&y={1}&u={2}&c=1";

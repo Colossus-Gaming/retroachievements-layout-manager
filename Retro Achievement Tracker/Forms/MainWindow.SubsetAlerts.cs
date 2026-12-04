@@ -84,7 +84,7 @@ namespace Retro_Achievement_Tracker
         // The latest subset unlock of the current game, or a stand-in when there is none.
         private void PlaySubsetAlert()
         {
-            Achievement latest = AllAchievements.Where(x => x.IsSubset && x.DateEarned.HasValue).OrderBy(x => x.DateEarned).LastOrDefault();
+            Achievement latest = Tracker.AllAchievements.Where(x => x.IsSubset && x.DateEarned.HasValue).OrderBy(x => x.DateEarned).LastOrDefault();
             Achievement achievement = latest != null ? (Achievement)latest.Clone() : new Achievement
             {
                 Title = "Subset Alert",

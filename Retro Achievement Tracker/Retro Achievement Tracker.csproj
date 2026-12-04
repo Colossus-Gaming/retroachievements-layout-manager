@@ -242,6 +242,7 @@
     <Compile Include="Models\UserSummaryConverter.cs" />
     <Compile Include="Models\UserSummary.cs" />
     <Compile Include="Http\RetroAchievementAPIClient.cs" />
+    <Compile Include="Tracker.cs" />
     <Compile Include="Forms\MainWindow.cs">
       <SubType>Form</SubType>
     </Compile>
