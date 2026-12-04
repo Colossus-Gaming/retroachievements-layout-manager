@@ -24,6 +24,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
         private List<Achievement> CurrentUnlockedAchievements;
         private List<Achievement> CurrentLockedAchievements;
+        private int NewListCount;
 
         private AchievementListController()
         {
@@ -52,6 +53,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     AchievementListWindow = new AchievementListWindow();
                 }
+                AchievementListWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 AchievementListWindow.Show();
             }
         }
@@ -60,7 +62,7 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             if (IsOpen)
             {
-                AchievementListWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                AchievementListWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 AchievementListWindow.SetClientSize();
             }
         }
@@ -117,6 +119,9 @@ namespace Retro_Achievement_Tracker.Controllers
                     ToClearList.RemoveAt(ToClearList.IndexOf(achievement));
                 }
 
+                // Switching sets quickly starts another list while this one waits: only the newest one fills in.
+                int generation = ++NewListCount;
+
                 if (IsOpen)
                 {
                     AchievementListWindow.StopScrolling();
@@ -126,6 +131,9 @@ namespace Retro_Achievement_Tracker.Controllers
                     AchievementListWindow.ClearAchievements(idsToTimeouts);
 
                     await Task.Delay(timeoutValue + 800);
+
+                    if (generation != NewListCount)
+                        return;
 
                     AchievementListWindow.WipeOldAchievements();
                 }
@@ -269,6 +277,12 @@ namespace Retro_Achievement_Tracker.Controllers
                 Settings.Default.achievement_list_auto_scroll = value;
                 Settings.Default.Save();
 
+                // Same as SetAllSettings: the window may not exist yet. AnimateAchievementList applies it on open.
+                if (!IsOpen)
+                {
+                    return;
+                }
+
                 if (value)
                 {
                     AchievementListWindow.StartScrolling();
@@ -294,6 +308,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.achievement_list_window_background_color = value;
+                Settings.Default.Save();
+
+                SetAllSettings();
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.achievement_list_window_background_transparent;
+            set
+            {
+                Settings.Default.achievement_list_window_background_transparent = value;
                 Settings.Default.Save();
 
                 SetAllSettings();

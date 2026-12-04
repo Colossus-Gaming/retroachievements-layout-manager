@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml;
 using FontFamily = System.Drawing.FontFamily;
@@ -25,18 +26,19 @@ namespace Retro_Achievement_Tracker
 
         private int CurrentlyViewingIndex;
         private int UserAndGameTimerCounter;
-        private int MaxCheevoCount = 0;
 
-        private UserSummary UserSummary;
+        // Polling, the game with its sets, and unlock detection; this window shows what it reports.
+        private readonly Tracker Tracker = new Tracker();
+        // The set the windows show (see ForSet). BaseGame is the whole game: core list plus every set.
         private GameInfo GameInfoAndProgress;
+        private GameInfo BaseGame => Tracker.Game;
+        private int SelectedSetId;
+        private ComboBox achievementSetComboBox;
+        private bool PopulatingSets;
 
         private Achievement CurrentlyViewingAchievement;
 
-        private List<Achievement> OldUnlockedAchievements;
-
         private Timer UserAndGameUpdateTimer;
-
-        private RetroAchievementAPIClient RetroAchievementsAPIClient;
 
         private List<Achievement> LockedAchievements
         {
@@ -70,8 +72,67 @@ namespace Retro_Achievement_Tracker
             IsChanging = true;
             CurrentlyViewingIndex = -1;
 
+            UpgradeSettings();
             AutoUpdate();
             InitializeComponent();
+            CreateAchievementSetSelector();
+            CreateSubsetAlertTab();
+
+            Tracker.Status += UpdateActivePollingLabel;
+            Tracker.UserUpdated += UpdateUserInfo;
+            Tracker.GameUpdated += ShowProgress;
+        }
+
+        // Set selector (issue #43). Built in code rather than the Designer so it stays a small, mergeable change.
+        // It goes under the last Game Info row, placed from that row's bounds: the Designer has already scaled
+        // them to the display, so fixed coordinates would land outside the panel.
+        private void CreateAchievementSetSelector()
+        {
+            achievementSetComboBox = new ComboBox
+            {
+                Name = "achievementSetComboBox",
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(32, 32, 32),
+                ForeColor = Color.White,
+                Font = new Font("Verdana", 9F),
+                Location = new Point(panel117.Left, panel117.Bottom + 3),
+                Width = panel117.Width,
+                Visible = false
+            };
+            achievementSetComboBox.SelectedIndexChanged += AchievementSetComboBox_SelectedIndexChanged;
+            panel50.Controls.Add(achievementSetComboBox);
+        }
+
+        private void PopulateAchievementSets()
+        {
+            PopulatingSets = true;
+
+            achievementSetComboBox.Items.Clear();
+            if (BaseGame?.Sets != null && BaseGame.Sets.Count > 1)
+            {
+                achievementSetComboBox.Items.AddRange(BaseGame.Sets.ToArray());
+                AchievementSet selected = BaseGame.Sets.FirstOrDefault(x => x.Id == SelectedSetId) ?? BaseGame.Sets[0];
+                achievementSetComboBox.SelectedItem = selected;
+                SelectedSetId = selected.Id;
+            }
+            achievementSetComboBox.Visible = achievementSetComboBox.Items.Count > 1;
+
+            PopulatingSets = false;
+        }
+
+        private void AchievementSetComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (PopulatingSets || BaseGame?.Sets == null || !(achievementSetComboBox.SelectedItem is AchievementSet set))
+                return;
+
+            SelectedSetId = set.Id;
+            GameInfoAndProgress = BaseGame.ForSet(set);
+
+            CurrentlyViewingAchievement = null;
+            CurrentlyViewingIndex = -1;
+
+            RefreshWindows(true);
         }
 
         private void CheckForUpdatesButton_Click(object sender, EventArgs e)
@@ -147,6 +208,7 @@ namespace Retro_Achievement_Tracker
             Settings.Default.Save();
 
             StreamLabelController.Instance.ClearAllStreamLabels();
+            StreamLabelController.Instance.EnqueueRichPresence(string.Empty);
 
             FocusController.Instance.Close();
             UserInfoController.Instance.Close();
@@ -155,6 +217,7 @@ namespace Retro_Achievement_Tracker
             RecentUnlocksController.Instance.Close();
             AchievementListController.Instance.Close();
             RelatedMediaController.Instance.Close();
+            RichPresenceController.Instance.Close();
         }
 
         private void AutoUpdaterOnCheckForUpdateEvent(UpdateInfoEventArgs args)
@@ -200,7 +263,7 @@ namespace Retro_Achievement_Tracker
                 return;
             }
 
-            if (UserSummary != null && GameInfoAndProgress != null)
+            if (Tracker.User != null && GameInfoAndProgress != null)
             {
                 if (IsBooting)
                 {
@@ -220,8 +283,8 @@ namespace Retro_Achievement_Tracker
                         AchievementListController.Instance.Show();
                     else if (RelatedMediaController.Instance.AutoLaunch && !RelatedMediaController.Instance.IsOpen)
                         RelatedMediaController.Instance.Show();
-                    else if (AlertsController.Instance.AutoLaunch && !AlertsController.Instance.IsOpen)
-                        AlertsController.Instance.Show();
+                    else if (RichPresenceController.Instance.AutoLaunch && !RichPresenceController.Instance.IsOpen)
+                        RichPresenceController.Instance.Show();
                     else
                         IsBooting = false;
                 }
@@ -229,134 +292,65 @@ namespace Retro_Achievement_Tracker
 
             UserAndGameTimerCounter--;
 
-            UpdateActivePollingLabel(string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_COUNTDOWN, UserAndGameTimerCounter / 2));
+            int secondsLeft = UserAndGameTimerCounter / 2;
+            UpdateActivePollingLabel(Tracker.PollError != null
+                ? Tracker.PollError + " Retrying in " + secondsLeft + "..."
+                : string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_COUNTDOWN, secondsLeft));
 
-            try
-            {
-                if (UserAndGameTimerCounter <= 0)
-                {
-                    UserAndGameUpdateTimer.Stop();
+            if (UserAndGameTimerCounter > 0)
+                return;
 
-                    if (UserSummary == null)
-                    {
-                        UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_USER_INFO);
-                        UserSummary = await RetroAchievementsAPIClient.GetUserSummary();
+            UserAndGameUpdateTimer.Stop();
 
-                        UpdateUserInfo();
-                    }
+            if (!await Tracker.Poll())
+                return;
 
-                    if (UserSummary != null && UserSummary.LastGameID > 0)
-                    {
-                        List<GameInfo> previouslyPlayed = await RetroAchievementsAPIClient.GetRecentlyPlayedGames();
-
-                        if (previouslyPlayed.Count > 0)
-                        {
-                            List<Achievement> recentlyUnlockedAchievements = await RetroAchievementsAPIClient.GetRecentAchievements();
-
-                            if (GameInfoAndProgress == null || !previouslyPlayed[0].Id.Equals(GameInfoAndProgress.Id) || recentlyUnlockedAchievements.Count(x => LockedAchievements.Contains(x)) > 0)
-                            {
-                                bool sameGame = GameInfoAndProgress != null && previouslyPlayed[0].Id.Equals(GameInfoAndProgress.Id);
-
-                                UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_GAME_INFO);
-                                GameInfoAndProgress = await RetroAchievementsAPIClient.GetGameInfoAndProgress(previouslyPlayed[0].Id);
-
-                                if (UpdateGameProgress(sameGame))
-                                {
-                                    UserRankAndScore userRankAndScore = await RetroAchievementsAPIClient.GetRankAndScore();
-
-                                    UserSummary.Rank = userRankAndScore.Rank;
-                                    UserSummary.TotalPoints = userRankAndScore.Score;
-
-                                    UpdateUserInfo();
-                                }
-                            }
-
-                            if (GameInfoAndProgress == null)
-                                ShouldRun = false;
-                        }
-
-                        if (ShouldRun)
-                            StartTimer();
-                        else
-                            StopButton_Click(null, null);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                if (ex.Message.Contains("RA backend"))
-                {
-                    ShouldRun = false;
-                    IsBooting = false;
-
-                    UpdateActivePollingLabel("API_GetGameInfoAndUserProgress is down.");
-
-                    if (PreviouslyPlayedGameId != 0)
-                        ManualSearchButton_Click(null, null);
-                }
-
-                if (ShouldRun)
-                    StartTimer();
-                else
-                    StopButton_Click(null, null);
-            }
+            if (ShouldRun)
+                StartTimer();
+            else
+                StopButton_Click(null, null);
         }
 
-        private bool UpdateGameProgress(bool sameGame)
+        // Shows what the tracker found: the game (selected set) in every window, alerts for new unlocks, mastery
+        // alerts for sets they completed.
+        private void ShowProgress(Progress progress)
         {
-            bool needsUpdate = !sameGame;
-            bool triggeredUpdate = false;
-
             try
             {
-                PreviouslyPlayedGameId = GameInfoAndProgress.Id;
+                PreviouslyPlayedGameId = BaseGame.Id;
 
-                GameInfoAndProgress.Achievements?.ForEach(achievement =>
-                    {
-                        achievement.GameId = (int)GameInfoAndProgress.Id;
-                        achievement.GameTitle = GameInfoAndProgress.Title;
-                    });
+                if (progress.NewGame)
+                    SelectedSetId = 0;
 
-                if (sameGame)
+                PopulateAchievementSets();
+                GameInfoAndProgress = BaseGame.ForSet(BaseGame.Sets?.FirstOrDefault(x => x.Id == SelectedSetId));
+
+                progress.Unlocked.ForEach(achievement => StreamLabelController.Instance.EnqueueAlert(achievement));
+
+                if (progress.Alerts.Count > 0)
                 {
-                    List<Achievement> achievementNotificationList = UnlockedAchievements
-                                                                    .FindAll(unlockedAchievement => !OldUnlockedAchievements.Contains(unlockedAchievement))
-                                                                    .ToList();
+                    UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_CHEEVO_POP);
 
-                    achievementNotificationList.ForEach((achievement) => StreamLabelController.Instance.EnqueueAlert(achievement));
+                    if (AlertsController.Instance.AchievementAlertEnable)
+                        AlertsController.Instance.EnqueueAchievementNotifications(progress.Alerts);
 
-                    if (achievementNotificationList.Count > 0 && UnlockedAchievements.Count > MaxCheevoCount)
+                    if (progress.Alerts.Contains(FocusController.Instance.CurrentlyFocusedAchievement) || progress.Alerts.Contains(CurrentlyViewingAchievement))
+                        if (LockedAchievements.Count > 0)
+                            FindNewFocus();
+
+                    if (AlertsController.Instance.MasteryAlertEnable)
                     {
-                        MaxCheevoCount = UnlockedAchievements.Count;
-
-                        UpdateActivePollingLabel(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_CHEEVO_POP);
-
-                        achievementNotificationList.Sort();
-
-                        if (AlertsController.Instance.AchievementAlertEnable)
+                        foreach (GameInfo mastered in progress.Mastered)
                         {
-                            triggeredUpdate = true;
-                            AlertsController.Instance.EnqueueAchievementNotifications(achievementNotificationList);
+                            AlertsController.Instance.EnqueueMasteryNotification(mastered);
+                            StreamLabelController.Instance.EnqueueAlert(mastered);
                         }
-
-                        if (achievementNotificationList.Contains(FocusController.Instance.CurrentlyFocusedAchievement) || achievementNotificationList.Contains(CurrentlyViewingAchievement))
-                            if (LockedAchievements.Count > 0)
-                                FindNewFocus();
-
-                        if (AlertsController.Instance.MasteryAlertEnable && UnlockedAchievements.Count == GameInfoAndProgress.Achievements.Count && OldUnlockedAchievements.Count < GameInfoAndProgress.Achievements.Count)
-                        {
-                            AlertsController.Instance.EnqueueMasteryNotification(GameInfoAndProgress);
-                            StreamLabelController.Instance.EnqueueAlert(GameInfoAndProgress);
-                        }
-
-                        needsUpdate = true;
                     }
                 }
-                else
-                {
-                    UpdateActivePollingLabel(string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_CHANGING_TITLE, GameInfoAndProgress.Title));
 
-                    MaxCheevoCount = UnlockedAchievements.Count;
+                if (progress.NewGame)
+                {
+                    UpdateActivePollingLabel(string.Format(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_CHANGING_TITLE, BaseGame.Title));
 
                     CurrentlyViewingAchievement = null;
                     CurrentlyViewingIndex = -1;
@@ -365,34 +359,34 @@ namespace Retro_Achievement_Tracker
 
                     StreamLabelController.Instance.ClearAllStreamLabels();
                     RelatedMediaController.Instance.SetAllSettings(false);
-
-                    triggeredUpdate = true;
                 }
 
-                if (GameInfoAndProgress.Achievements != null && GameInfoAndProgress.Achievements.Count > 0 && needsUpdate)
-                {
-                    UpdateGameInfo();
-                    UpdateCurrentlyViewingAchievement();
-
-                    SetFocus();
-
-                    AchievementListController.Instance.UpdateAchievementList(UnlockedAchievements.ToList(), LockedAchievements.ToList(), !sameGame);
-
-                    RecentUnlocksController.Instance.SetAchievements(UnlockedAchievements.ToList());
-
-                    StreamLabelController.Instance.EnqueueRecentUnlocks(UnlockedAchievements.ToList());
-                    StreamLabelController.Instance.RunNotifications();
-                }
-
-                OldUnlockedAchievements = UnlockedAchievements.ToList();
-
+                if (progress.NewGame || progress.Refresh || progress.Unlocked.Count > 0)
+                    RefreshWindows(progress.NewGame);
             }
             catch (Exception e)
             {
                 Console.WriteLine(e.StackTrace);
             }
+        }
 
-            return triggeredUpdate;
+        // Pushes the selected set to the main window, every overlay window and the stream labels.
+        private void RefreshWindows(bool newList)
+        {
+            if (GameInfoAndProgress?.Achievements == null || GameInfoAndProgress.Achievements.Count == 0)
+                return;
+
+            UpdateGameInfo();
+            UpdateCurrentlyViewingAchievement();
+
+            SetFocus();
+
+            AchievementListController.Instance.UpdateAchievementList(UnlockedAchievements.ToList(), LockedAchievements.ToList(), newList);
+
+            RecentUnlocksController.Instance.SetAchievements(UnlockedAchievements.ToList());
+
+            StreamLabelController.Instance.EnqueueRecentUnlocks(UnlockedAchievements.ToList());
+            StreamLabelController.Instance.RunNotifications();
         }
 
         private void FindNewFocus()
@@ -522,7 +516,9 @@ namespace Retro_Achievement_Tracker
         }
         private void StartTimer()
         {
-            UserAndGameTimerCounter = (IsStarting || IsBooting) ? 0 : 60;
+            // Only the first poll after Start runs at once. Auto-opening windows (IsBooting) used to reset this to 0
+            // on every 500 ms tick, firing a full poll per window and tripping RA's rate limit (#38, #46).
+            UserAndGameTimerCounter = IsStarting ? 0 : Tracker.NextPollSeconds * 2;
 
             UserAndGameUpdateTimer = new Timer
             {
@@ -537,21 +533,23 @@ namespace Retro_Achievement_Tracker
         private void UpdateUserInfo()
         {
             autoPollingStatusPictureBox.Image = Resources.green_button;
-            userProfilePictureBox.ImageLocation = string.Format(Constants.RETRO_ACHIEVEMENTS_PROFILE_PIC_URL, UserSummary.UserName);
+            UserSummary user = Tracker.User;
+            userProfilePictureBox.ImageLocation = string.Format(Constants.RETRO_ACHIEVEMENTS_PROFILE_PIC_URL, user.UserName);
 
-            userInfoUsernameLabel.Text = UserSummary.UserName;
-            userInfoMottoLabel.Text = UserSummary.Motto;
-            userInfoRankLabel.Text = "Site Rank: " + (UserSummary.Rank == 0 ? "No Rank" : UserSummary.Rank.ToString());
-            userInfoPointsLabel.Text = "Hardcore Points: " + UserSummary.TotalPoints.ToString() + " points";
-            userInfoTruePointsLabel.Text = "(" + UserSummary.TotalTruePoints.ToString() + ")";
-            userInfoRatioLabel.Text = UserSummary.RetroRatio;
+            userInfoUsernameLabel.Text = user.UserName;
+            userInfoMottoLabel.Text = user.Motto;
+            userInfoRankLabel.Text = "Site Rank: " + (user.Rank == 0 ? "No Rank" : user.Rank.ToString());
+            userInfoPointsLabel.Text = "Hardcore Points: " + user.TotalPoints.ToString() + " points";
+            userInfoTruePointsLabel.Text = "(" + user.TotalTruePoints.ToString() + ")";
+            userInfoRatioLabel.Text = user.RetroRatio;
 
-            UserInfoController.Instance.SetRank(UserSummary.Rank == 0 ? "No Rank" : UserSummary.Rank.ToString());
-            UserInfoController.Instance.SetPoints(UserSummary.TotalPoints.ToString());
-            UserInfoController.Instance.SetTruePoints(UserSummary.TotalTruePoints.ToString());
-            UserInfoController.Instance.SetRatio(UserSummary.RetroRatio);
+            UserInfoController.Instance.SetRank(user.Rank == 0 ? "No Rank" : user.Rank.ToString());
+            UserInfoController.Instance.SetPoints(user.TotalPoints.ToString());
+            UserInfoController.Instance.SetTruePoints(user.TotalTruePoints.ToString());
+            UserInfoController.Instance.SetRatio(user.RetroRatio);
 
-            StreamLabelController.Instance.EnqueueUserInfo(UserSummary);
+            StreamLabelController.Instance.EnqueueUserInfo(user);
+            RichPresenceController.Instance.SetRichPresence(user.RichPresenceMsg);
         }
         private void UpdateGameInfo()
         {
@@ -589,9 +587,11 @@ namespace Retro_Achievement_Tracker
 
             gameProgressCompletedLabel.Text = percentageCompleted + "% complete";
 
+            // Another set may be shown now: only a finished one keeps the mastery icon.
+            gameProgressMasteryPictureBox.Visible = percentageCompleted == 100;
+
             if (0 == percentageCompleted)
             {
-                gameProgressMasteryPictureBox.Hide();
 
                 gameProgressHaveEarnedLabel.Text = "You have not earned any achievements for this game.";
 
@@ -605,7 +605,6 @@ namespace Retro_Achievement_Tracker
             {
                 if (percentageCompleted == 100)
                 {
-                    gameProgressMasteryPictureBox.Show();
                     gameProgressCompletedLabel.Text = "Mastered";
                 }
 
@@ -622,13 +621,15 @@ namespace Retro_Achievement_Tracker
                 gameProgressTruePoints2Label.Text = "(" + GameInfoAndProgress.GameTruePointsEarned.ToString() + ")";
             }
 
+            // The progress file is the core set's, whichever set is shown (a subset view shares the base game id).
+            GameInfo progressGame = BaseGame ?? GameInfoAndProgress;
             Dictionary<int, DateTime> achievementUnlocks = new Dictionary<int, DateTime>();
 
-            GameInfoAndProgress.Achievements
+            progressGame.Achievements
                 .FindAll(x => x.DateEarned.HasValue)
-                .ForEach(x => achievementUnlocks.Add(x.Id, x.DateEarned.Value));
+                .ForEach(x => achievementUnlocks[x.Id] = x.DateEarned.Value);
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/game-progress/" + GameInfoAndProgress.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
+            StreamLabelController.Write("/game-progress/" + progressGame.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
 
             RelatedMediaController.Instance.RABadgeIconURI = GameInfoAndProgress.BadgeUri;
             RelatedMediaController.Instance.RATitleScreenURI = GameInfoAndProgress.ImageTitle;
@@ -670,7 +671,7 @@ namespace Retro_Achievement_Tracker
         {
             IsStarting = true;
 
-            RetroAchievementsAPIClient = new RetroAchievementAPIClient(usernameTextBox.Text, apiKeyTextBox.Text);
+            Tracker.Start(new RetroAchievementAPIClient(usernameTextBox.Text, apiKeyTextBox.Text));
 
             ShouldRun = true;
 
@@ -735,9 +736,25 @@ namespace Retro_Achievement_Tracker
         {
             if (!ShouldRun && !UserAndGameUpdateTimer.Enabled && manualSearchTextBox.Text.Length > 0)
             {
-                RetroAchievementsAPIClient = new RetroAchievementAPIClient(usernameTextBox.Text, apiKeyTextBox.Text);
+                RetroAchievementAPIClient api = new RetroAchievementAPIClient(usernameTextBox.Text, apiKeyTextBox.Text);
+                Tracker.Start(api);
 
-                GameInfoAndProgress = await RetroAchievementsAPIClient.GetGameInfoExtended(long.Parse(manualSearchTextBox.Text));
+                // Manual search has no set data (v1 only): the searched game is tracked core-only.
+                GameInfo game = await api.GetGameInfoExtended(long.Parse(manualSearchTextBox.Text));
+
+                // Start was pressed while the search waited: the live session owns the tracker now.
+                if (Tracker.Api != api)
+                    return;
+
+                game.Achievements = game.Achievements ?? new List<Achievement>();
+                game.Achievements.ForEach(x =>
+                {
+                    x.GameId = (int)game.Id;
+                    x.GameTitle = game.Title;
+                });
+                game.Sets = null;
+                Tracker.Track(game);
+                GameInfoAndProgress = BaseGame;
 
                 autoPollingStatusPictureBox.Image = Resources.green_button;
                 userProfilePictureBox.ImageLocation = string.Format(Constants.RETRO_ACHIEVEMENTS_PROFILE_PIC_URL, usernameTextBox.Text);
@@ -778,14 +795,14 @@ namespace Retro_Achievement_Tracker
                 if (AlertsController.Instance.AutoLaunch && !AlertsController.Instance.IsOpen)
                     AlertsController.Instance.Show();
 
-                UpdateGameProgress(false);
+                ShowProgress(Tracker.Detect(false));
             }
         }
         private void UnlockAchievementButton_Click(object sender, EventArgs e)
         {
             CurrentlyViewingAchievement.DateEarned = DateTime.Now;
 
-            UpdateGameProgress(true);
+            ShowProgress(Tracker.Detect(true));
         }
         private void CustomAlertsCheckBox_CheckedChanged(object sender, EventArgs eventArgs)
         {
@@ -809,14 +826,17 @@ namespace Retro_Achievement_Tracker
                             if (!File.Exists(AlertsController.Instance.CustomAchievementFile))
                                 SelectCustomAchievementFile();
 
-                        AlertsController.Instance.CustomAchievementEnabled = isChecked;
+                        // Cancelling the file dialog must leave custom off, checkbox included (issue #35).
+                        AlertsController.Instance.CustomAchievementEnabled = isChecked && File.Exists(AlertsController.Instance.CustomAchievementFile);
+                        checkBox.Checked = AlertsController.Instance.CustomAchievementEnabled;
                         break;
                     case "alertsCustomMasteryEnableCheckbox":
                         if (isChecked)
                             if (!File.Exists(AlertsController.Instance.CustomMasteryFile))
                                 SelectCustomMasteryFile();
 
-                        AlertsController.Instance.CustomMasteryEnabled = isChecked;
+                        AlertsController.Instance.CustomMasteryEnabled = isChecked && File.Exists(AlertsController.Instance.CustomMasteryFile);
+                        checkBox.Checked = AlertsController.Instance.CustomMasteryEnabled;
                         break;
                     case "alertsAchievementEditOutlineCheckbox":
                         if (checkBox.Checked)
@@ -971,7 +991,8 @@ namespace Retro_Achievement_Tracker
                         AlertsController.Instance.CustomAchievementY = Convert.ToInt32(numericUpDown.Value);
                         break;
                     case "alertsCustomAchievementScaleNumericUpDown":
-                        AlertsController.Instance.CustomAchievementScale = Convert.ToInt32(numericUpDown.Value, CultureInfo.CurrentCulture);
+                        // Scale is a decimal: rounding it to an int made 0.5-1.49 all "1" and anything lower "0" (issue #44).
+                        AlertsController.Instance.CustomAchievementScale = numericUpDown.Value;
                         break;
                     case "alertsCustomAchievementInNumericUpDown":
                         AlertsController.Instance.CustomAchievementInTime = Convert.ToInt32(numericUpDown.Value);
@@ -992,7 +1013,7 @@ namespace Retro_Achievement_Tracker
                         AlertsController.Instance.CustomMasteryY = Convert.ToInt32(numericUpDown.Value);
                         break;
                     case "alertsCustomMasteryScaleNumericUpDown":
-                        AlertsController.Instance.CustomMasteryScale = Convert.ToInt32(numericUpDown.Value, CultureInfo.CurrentCulture);
+                        AlertsController.Instance.CustomMasteryScale = numericUpDown.Value;
                         break;
                     case "alertsCustomMasteryInNumericUpDown":
                         AlertsController.Instance.CustomMasteryInTime = Convert.ToInt32(numericUpDown.Value);
@@ -1074,6 +1095,12 @@ namespace Retro_Achievement_Tracker
                     case "achievementListWindowSizeYUpDown":
                         AchievementListController.Instance.WindowSizeY = Convert.ToInt32(numericUpDown.Value);
                         break;
+                    case "focusWindowSizeXUpDown":
+                        FocusController.Instance.WindowSizeX = Convert.ToInt32(numericUpDown.Value);
+                        break;
+                    case "focusWindowSizeYUpDown":
+                        FocusController.Instance.WindowSizeY = Convert.ToInt32(numericUpDown.Value);
+                        break;
                 }
 
                 IsChanging = false;
@@ -1130,6 +1157,8 @@ namespace Retro_Achievement_Tracker
                     {
                         unlockedAchievements.Sort();
                         Achievement achievement = (Achievement)unlockedAchievements[unlockedAchievements.Count - 1].Clone();
+                        // This tab previews the core style, even while a subset is selected (the Subset tab has its own Play).
+                        achievement.SetType = "core";
 
                         AlertsController.Instance.EnqueueAchievementNotifications(new List<Achievement>() { achievement });
                         StreamLabelController.Instance.EnqueueAlert(achievement);
@@ -1215,6 +1244,9 @@ namespace Retro_Achievement_Tracker
                 case "relatedMediaOpenWindowButton":
                     RelatedMediaController.Instance.Show();
                     RelatedMediaController.Instance.SetAllSettings(true);
+                    break;
+                case "richPresenceOpenWindowButton":
+                    RichPresenceController.Instance.Show();
                     break;
             }
         }
@@ -1520,6 +1552,14 @@ namespace Retro_Achievement_Tracker
                         RelatedMediaController.Instance.WindowBackgroundColor = MediaHelper.HexConverter(colorDialog1.Color);
                         relatedMediaBackgroundColorPictureBox.BackColor = colorDialog1.Color;
                         break;
+                    case "richPresenceBackgroundColorPictureBox":
+                        RichPresenceController.Instance.WindowBackgroundColor = MediaHelper.HexConverter(colorDialog1.Color);
+                        richPresenceBackgroundColorPictureBox.BackColor = colorDialog1.Color;
+                        break;
+                    case "richPresenceFontColorPictureBox":
+                        RichPresenceController.Instance.FontColor = MediaHelper.HexConverter(colorDialog1.Color);
+                        richPresenceFontColorPictureBox.BackColor = colorDialog1.Color;
+                        break;
                 }
             }
         }
@@ -1637,6 +1677,9 @@ namespace Retro_Achievement_Tracker
                             RecentUnlocksController.Instance.PointsFontFamily = fontFamily;
                             RecentUnlocksController.Instance.PopulateRecentAchievementsWindow();
                             break;
+                        case "richPresenceFontComboBox":
+                            RichPresenceController.Instance.FontFamily = fontFamily;
+                            break;
                     }
                 }
 
@@ -1737,6 +1780,17 @@ namespace Retro_Achievement_Tracker
                 IsChanging = false;
             }
         }
+        private void RecentAchievementsBelowLineComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!IsChanging)
+            {
+                IsChanging = true;
+
+                RecentUnlocksController.Instance.BelowLine = (string)recentAchievementsBelowLineComboBox.SelectedItem;
+
+                IsChanging = false;
+            }
+        }
         private void FeatureEnablementCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (!IsChanging)
@@ -1771,6 +1825,9 @@ namespace Retro_Achievement_Tracker
                     case "relatedMediaAutoOpenWindowCheckbox":
                         RelatedMediaController.Instance.AutoLaunch = checkBox.Checked;
                         break;
+                    case "richPresenceAutoOpenWindowCheckbox":
+                        RichPresenceController.Instance.AutoLaunch = checkBox.Checked;
+                        break;
                     case "autoStartCheckbox":
                         Settings.Default.auto_start_checked = checkBox.Checked;
                         Settings.Default.Save();
@@ -1789,6 +1846,36 @@ namespace Retro_Achievement_Tracker
                         break;
                     case "recentAchievementsBorderCheckBox":
                         RecentUnlocksController.Instance.BorderEnabled = checkBox.Checked;
+                        break;
+                    case "recentAchievementsLocalTimeCheckBox":
+                        RecentUnlocksController.Instance.LocalTime = checkBox.Checked;
+                        break;
+                    case "focusBackgroundTransparentCheckBox":
+                        FocusController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "alertsBackgroundTransparentCheckBox":
+                        AlertsController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "userInfoBackgroundTransparentCheckBox":
+                        UserInfoController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "gameInfoBackgroundTransparentCheckBox":
+                        GameInfoController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "gameProgressBackgroundTransparentCheckBox":
+                        GameProgressController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "recentAchievementsBackgroundTransparentCheckBox":
+                        RecentUnlocksController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "achievementListBackgroundTransparentCheckBox":
+                        AchievementListController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "relatedMediaBackgroundTransparentCheckBox":
+                        RelatedMediaController.Instance.WindowTransparent = checkBox.Checked;
+                        break;
+                    case "richPresenceBackgroundTransparentCheckBox":
+                        RichPresenceController.Instance.WindowTransparent = checkBox.Checked;
                         break;
                     case "focusTitleOutlineCheckBox":
                         if (FocusController.Instance.AdvancedSettingsEnabled)
@@ -3575,7 +3662,7 @@ namespace Retro_Achievement_Tracker
             switch (control.Name)
             {
                 case "userProfilePictureBox":
-                    System.Diagnostics.Process.Start("https://retroachievements.org/User/" + UserSummary.UserName);
+                    System.Diagnostics.Process.Start("https://retroachievements.org/User/" + (Tracker.User?.UserName ?? usernameTextBox.Text));
                     break;
                 case "gameInfoPictureBox":
                     System.Diagnostics.Process.Start("https://retroachievements.org/game/" + GameInfoAndProgress.Id);
@@ -3600,16 +3687,28 @@ namespace Retro_Achievement_Tracker
                     break;
             }
         }
+        // First run of a new version: bring the last version's settings over, before anything reads them.
+        private static void UpgradeSettings()
+        {
+            if (!Settings.Default.UpdateSettings)
+                return;
+
+            Settings.Default.Upgrade();
+
+            // Two overlays shared these keys until game_stats_value_outline_size came: each keeps the shared value.
+            // (A fresh install copies defaults, which match.)
+            if (Settings.Default.GetPreviousVersion("game_stats_value_outline_size") == null)
+            {
+                Settings.Default.game_stats_value_outline_size = Settings.Default.stats_value_outline_size;
+                Settings.Default.stats_true_points_name = Settings.Default.stats_game_true_points_name;
+            }
+
+            Settings.Default.UpdateSettings = false;
+
+            Settings.Default.Save();
+        }
         private void LoadProperties()
         {
-            if (Settings.Default.UpdateSettings)
-            {
-                Settings.Default.Upgrade();
-
-                Settings.Default.UpdateSettings = false;
-
-                Settings.Default.Save();
-            }
 
             usernameTextBox.Text = Username;
             apiKeyTextBox.Text = WebAPIKey;
@@ -3647,6 +3746,7 @@ namespace Retro_Achievement_Tracker
             recentAchievementsAutoOpenWindowCheckbox.Checked = RecentUnlocksController.Instance.AutoLaunch;
             achievementListAutoOpenWindowCheckbox.Checked = AchievementListController.Instance.AutoLaunch;
             relatedMediaAutoOpenWindowCheckbox.Checked = RelatedMediaController.Instance.AutoLaunch;
+            richPresenceAutoOpenWindowCheckbox.Checked = RichPresenceController.Instance.AutoLaunch;
 
             /*
              * Window Background Color
@@ -3659,12 +3759,25 @@ namespace Retro_Achievement_Tracker
             recentAchievementsBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.WindowBackgroundColor);
             achievementListBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(AchievementListController.Instance.WindowBackgroundColor);
             relatedMediaBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(RelatedMediaController.Instance.WindowBackgroundColor);
+            richPresenceBackgroundColorPictureBox.BackColor = ColorTranslator.FromHtml(RichPresenceController.Instance.WindowBackgroundColor);
+
+            focusBackgroundTransparentCheckBox.Checked = FocusController.Instance.WindowTransparent;
+            alertsBackgroundTransparentCheckBox.Checked = AlertsController.Instance.WindowTransparent;
+            userInfoBackgroundTransparentCheckBox.Checked = UserInfoController.Instance.WindowTransparent;
+            gameInfoBackgroundTransparentCheckBox.Checked = GameInfoController.Instance.WindowTransparent;
+            gameProgressBackgroundTransparentCheckBox.Checked = GameProgressController.Instance.WindowTransparent;
+            recentAchievementsBackgroundTransparentCheckBox.Checked = RecentUnlocksController.Instance.WindowTransparent;
+            achievementListBackgroundTransparentCheckBox.Checked = AchievementListController.Instance.WindowTransparent;
+            relatedMediaBackgroundTransparentCheckBox.Checked = RelatedMediaController.Instance.WindowTransparent;
+            richPresenceBackgroundTransparentCheckBox.Checked = RichPresenceController.Instance.WindowTransparent;
 
             /*
              * Window Static Sizes
              */
             achievementListWindowSizeXUpDown.Value = AchievementListController.Instance.WindowSizeX;
             achievementListWindowSizeYUpDown.Value = AchievementListController.Instance.WindowSizeY;
+            focusWindowSizeXUpDown.Value = FocusController.Instance.WindowSizeX;
+            focusWindowSizeYUpDown.Value = FocusController.Instance.WindowSizeY;
 
             /*
              * Border Background Color
@@ -3731,6 +3844,8 @@ namespace Retro_Achievement_Tracker
             SetFontFamilyBox(recentAchievementsTitleFontComboBox, RecentUnlocksController.Instance.AdvancedSettingsEnabled ? RecentUnlocksController.Instance.TitleFontFamily : RecentUnlocksController.Instance.SimpleFontFamily);
             SetFontFamilyBox(recentAchievementsDescriptionFontComboBox, RecentUnlocksController.Instance.DateFontFamily);
             SetFontFamilyBox(recentAchievementsPointsFontComboBox, RecentUnlocksController.Instance.PointsFontFamily);
+
+            SetFontFamilyBox(richPresenceFontComboBox, RichPresenceController.Instance.FontFamily);
 
             /*
              * Font & Outline Enablement
@@ -3805,6 +3920,8 @@ namespace Retro_Achievement_Tracker
             recentAchievementsPointsFontColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.PointsColor);
             recentAchievementsLineColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.LineColor);
 
+            richPresenceFontColorPictureBox.BackColor = ColorTranslator.FromHtml(RichPresenceController.Instance.FontColor);
+
             recentAchievementsTitleFontOutlineColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.AdvancedSettingsEnabled ? RecentUnlocksController.Instance.TitleOutlineColor : RecentUnlocksController.Instance.SimpleFontOutlineColor);
             recentAchievementsDateFontOutlineColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.DateOutlineColor);
             recentAchievementsPointsFontOutlineColorPictureBox.BackColor = ColorTranslator.FromHtml(RecentUnlocksController.Instance.PointsOutlineColor);
@@ -3843,9 +3960,11 @@ namespace Retro_Achievement_Tracker
             {
                 AlertsController.Instance.CustomAchievementScale = alertsCustomAchievementScaleNumericUpDown.Maximum;
             }
-            else if (AlertsController.Instance.CustomAchievementScale < alertsCustomAchievementScaleNumericUpDown.Minimum)
+            // Issue #44: the old int rounding saved a scale of 0, which the next start clamped to the 0.01 minimum.
+            // Neither was ever a real choice (1% width is invisible), so both go back to the default.
+            else if (AlertsController.Instance.CustomAchievementScale <= alertsCustomAchievementScaleNumericUpDown.Minimum)
             {
-                AlertsController.Instance.CustomAchievementScale = alertsCustomAchievementScaleNumericUpDown.Minimum;
+                AlertsController.Instance.CustomAchievementScale = 1;
             }
 
             if (AlertsController.Instance.CustomAchievementX > alertsCustomAchievementXNumericUpDown.Maximum)
@@ -3906,9 +4025,9 @@ namespace Retro_Achievement_Tracker
             {
                 AlertsController.Instance.CustomMasteryScale = alertsCustomMasteryScaleNumericUpDown.Maximum;
             }
-            else if (AlertsController.Instance.CustomMasteryScale < alertsCustomMasteryScaleNumericUpDown.Minimum)
+            else if (AlertsController.Instance.CustomMasteryScale <= alertsCustomMasteryScaleNumericUpDown.Minimum)
             {
-                AlertsController.Instance.CustomMasteryScale = alertsCustomMasteryScaleNumericUpDown.Minimum;
+                AlertsController.Instance.CustomMasteryScale = 1;
             }
 
             if (AlertsController.Instance.CustomMasteryX > alertsCustomMasteryXNumericUpDown.Maximum)
@@ -4013,6 +4132,9 @@ namespace Retro_Achievement_Tracker
              */
             recentAchievementsAutoScrollCheckBox.Checked = RecentUnlocksController.Instance.AutoScroll;
             achievementListAutoScrollCheckBox.Checked = AchievementListController.Instance.AutoScroll;
+
+            recentAchievementsBelowLineComboBox.SelectedItem = RecentUnlocksController.Instance.BelowLine;
+            recentAchievementsLocalTimeCheckBox.Checked = RecentUnlocksController.Instance.LocalTime;
 
             UpdateAdvancedSettings();
             UpdateAlertsEnabledControls();

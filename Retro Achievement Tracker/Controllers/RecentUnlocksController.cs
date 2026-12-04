@@ -45,6 +45,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     RecentUnlocksWindow = new RecentUnlocksWindow();
                 }
+                RecentUnlocksWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 RecentUnlocksWindow.Show();
 
                 SetAchievements();
@@ -54,7 +55,7 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             if (IsOpen)
             {
-                RecentUnlocksWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                RecentUnlocksWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 RecentUnlocksWindow.SetBorderBackgroundColor(BorderBackgroundColor);
 
                 if (BorderEnabled)
@@ -156,6 +157,55 @@ namespace Retro_Achievement_Tracker.Controllers
                 Settings.Default.Save();
             }
         }
+        // Issue #39: "Date", "Description" or "Nothing" under the line.
+        public string BelowLine
+        {
+            get => Settings.Default.recent_achievements_below_line;
+            set
+            {
+                Settings.Default.recent_achievements_below_line = value;
+                Settings.Default.Save();
+
+                SetAchievements();
+            }
+        }
+        // Issue #34: show unlock times in the local time zone instead of UTC.
+        public bool LocalTime
+        {
+            get => Settings.Default.recent_achievements_local_time;
+            set
+            {
+                Settings.Default.recent_achievements_local_time = value;
+                Settings.Default.Save();
+
+                SetAchievements();
+            }
+        }
+        public string GetBelowLineText(Achievement achievement)
+        {
+            switch (BelowLine)
+            {
+                case "Description":
+                    return achievement.Description;
+                case "Nothing":
+                    return "";
+            }
+
+            if (!achievement.DateEarned.HasValue)
+            {
+                return "";
+            }
+
+            DateTime dateEarned = achievement.DateEarned.Value;
+
+            // RA sends UTC with no Kind (Unspecified). ToLocalTime treats Unspecified as UTC, which is the same as
+            // SpecifyKind(Utc).ToLocalTime(), but leaves times unlocked in this app (DateTime.Now, Kind Local) alone.
+            if (LocalTime)
+            {
+                return dateEarned.ToLocalTime().ToString();
+            }
+            return (dateEarned.Kind == DateTimeKind.Local ? dateEarned.ToUniversalTime() : dateEarned).ToString();
+        }
         public bool AutoScroll
         {
             get => Settings.Default.recent_achievements_auto_scroll;
@@ -191,6 +241,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.last_five_window_background_color = value;
+                Settings.Default.Save();
+
+                SetAllSettings();
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.last_five_window_background_transparent;
+            set
+            {
+                Settings.Default.last_five_window_background_transparent = value;
                 Settings.Default.Save();
 
                 SetAllSettings();

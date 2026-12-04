@@ -42,6 +42,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     FocusWindow = new FocusWindow();
                 }
+                FocusWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 FocusWindow.Show();
             }
         }
@@ -49,7 +50,7 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             FocusWindow.AssignJavaScriptVariables();
 
-            FocusWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+            FocusWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
             FocusWindow.SetBorderBackgroundColor(BorderBackgroundColor);
 
             if (BorderEnabled)
@@ -509,7 +510,46 @@ namespace Retro_Achievement_Tracker.Controllers
                 SetAllSettings();
             }
         }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.focus_window_background_transparent;
+            set
+            {
+                Settings.Default.focus_window_background_transparent = value;
+                Settings.Default.Save();
 
+                SetAllSettings();
+            }
+        }
+
+        public int WindowSizeX
+        {
+            get => Settings.Default.focus_window_size_x;
+            set
+            {
+                Settings.Default.focus_window_size_x = value;
+                Settings.Default.Save();
+
+                if (IsOpen)
+                {
+                    FocusWindow.SetClientSize();
+                }
+            }
+        }
+        public int WindowSizeY
+        {
+            get => Settings.Default.focus_window_size_y;
+            set
+            {
+                Settings.Default.focus_window_size_y = value;
+                Settings.Default.Save();
+
+                if (IsOpen)
+                {
+                    FocusWindow.SetClientSize();
+                }
+            }
+        }
         public bool AutoLaunch
         {
             get => Settings.Default.auto_focus;

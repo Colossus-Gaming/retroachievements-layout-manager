@@ -1,4 +1,6 @@
 ﻿using Retro_Achievement_Tracker.Controllers;
+using Newtonsoft.Json;
+using Retro_Achievement_Tracker.Models;
 using Retro_Achievement_Tracker.Properties;
 using System;
 using System.Drawing;
@@ -35,9 +37,9 @@ namespace Retro_Achievement_Tracker
         {
             webView21.ExecuteScriptAsync("assignJavaScriptVariables();");
         }
-        public void SetWindowBackgroundColor(string value)
+        public void SetWindowBackgroundColor(string value, bool transparent)
         {
-            webView21.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", value));
+            MediaHelper.SetWindowBackground(this, webView21, value, transparent);
         }
         public void SetSimpleFontFamily(FontFamily value)
         {
@@ -84,7 +86,7 @@ namespace Retro_Achievement_Tracker
         //Title
         public void SetTitleName(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setTitleName(\"{0}\");", string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":"));
+            webView21.ExecuteScriptAsync("setTitleName(" + JsonConvert.SerializeObject(string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":") + ");");
         }
         public void SetTitleValue(string value)
         {
@@ -98,7 +100,7 @@ namespace Retro_Achievement_Tracker
                 value = value.Substring(0, value.IndexOf(":")) + ":<br>" + value.Substring(value.IndexOf(":") + 1, value.Length - value.IndexOf(":") - 1);
             }
 
-            webView21.ExecuteScriptAsync(string.Format("setTitleValue(\"{0}\");", value));
+            webView21.ExecuteScriptAsync("setTitleValue(" + JsonConvert.SerializeObject(value) + ");");
         }
         public void SetTitleVisibility(bool isVisible)
         {
@@ -108,11 +110,11 @@ namespace Retro_Achievement_Tracker
         //Console
         public void SetConsoleName(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setConsoleName(\"{0}\");", string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":"));
+            webView21.ExecuteScriptAsync("setConsoleName(" + JsonConvert.SerializeObject(string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":") + ");");
         }
         public void SetConsoleValue(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setConsoleValue(\"{0}\");", value));
+            webView21.ExecuteScriptAsync("setConsoleValue(" + JsonConvert.SerializeObject(value) + ");");
         }
         public void SetConsoleVisibility(bool isVisible)
         {
@@ -122,11 +124,11 @@ namespace Retro_Achievement_Tracker
         //Developer
         public void SetDeveloperName(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setDeveloperName(\"{0}\");", string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":"));
+            webView21.ExecuteScriptAsync("setDeveloperName(" + JsonConvert.SerializeObject(string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":") + ");");
         }
         public void SetDeveloperValue(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setDeveloperValue(\"{0}\");", value));
+            webView21.ExecuteScriptAsync("setDeveloperValue(" + JsonConvert.SerializeObject(value) + ");");
         }
         public void SetDeveloperVisibility(bool isVisible)
         {
@@ -136,11 +138,11 @@ namespace Retro_Achievement_Tracker
         //Publisher
         public void SetPublisherName(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setPublisherName(\"{0}\");", string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":"));
+            webView21.ExecuteScriptAsync("setPublisherName(" + JsonConvert.SerializeObject(string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":") + ");");
         }
         public void SetPublisherValue(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setPublisherValue(\"{0}\");", value));
+            webView21.ExecuteScriptAsync("setPublisherValue(" + JsonConvert.SerializeObject(value) + ");");
         }
         public void SetPublisherVisibility(bool isVisible)
         {
@@ -150,11 +152,11 @@ namespace Retro_Achievement_Tracker
         //Genre
         public void SetGenreName(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setGenreName(\"{0}\");", string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":"));
+            webView21.ExecuteScriptAsync("setGenreName(" + JsonConvert.SerializeObject(string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":") + ");");
         }
         public void SetGenreValue(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setGenreValue(\"{0}\");", value));
+            webView21.ExecuteScriptAsync("setGenreValue(" + JsonConvert.SerializeObject(value) + ");");
         }
         public void SetGenreVisibility(bool isVisible)
         {
@@ -164,11 +166,11 @@ namespace Retro_Achievement_Tracker
         //Release Date
         public void SetReleaseDateName(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setReleaseDateName(\"{0}\");", string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":"));
+            webView21.ExecuteScriptAsync("setReleaseDateName(" + JsonConvert.SerializeObject(string.IsNullOrEmpty(value.Trim()) ? string.Empty : value.Trim() + ":") + ");");
         }
         public void SetReleaseDateValue(string value)
         {
-            webView21.ExecuteScriptAsync(string.Format("setReleaseDateValue(\"{0}\");", value));
+            webView21.ExecuteScriptAsync("setReleaseDateValue(" + JsonConvert.SerializeObject(value) + ");");
         }
         public void SetReleaseDateVisibility(bool isVisible)
         {

@@ -45,6 +45,11 @@ namespace Retro_Achievement_Tracker.Controllers
                 CustomMasteryEnabled = false;
             }
 
+            if (CustomSubsetEnabled && !File.Exists(CustomSubsetFile))
+            {
+                CustomSubsetEnabled = false;
+            }
+
             NotificationRequests = new ConcurrentQueue<NotificationRequest>();
 
             NotificationsStopwatch = new Stopwatch();
@@ -87,11 +92,18 @@ namespace Retro_Achievement_Tracker.Controllers
                     CustomMasteryEnabled = false;
                 }
 
+                // The page can only play a custom file whose folder was mapped when it opened.
+                if (CustomSubsetEnabled && !File.Exists(CustomSubsetFile))
+                {
+                    CustomSubsetEnabled = false;
+                }
+
                 NotificationRequests = new ConcurrentQueue<NotificationRequest>();
                 NotificationsStopwatch = new Stopwatch();
 
                 StartNewTimer();
 
+                AlertsWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 AlertsWindow.Show();
             }
             else
@@ -148,7 +160,8 @@ namespace Retro_Achievement_Tracker.Controllers
 
         public void CheckForNotifications(object sender, EventArgs e)
         {
-            if (NotificationRequests.Count > 0 && !IsPlaying && !NotificationsStopwatch.IsRunning)
+            // Edit mode holds the queue (leaving it restarts the timer), whatever timer is still ticking.
+            if (NotificationRequests.Count > 0 && !IsPlaying && !NotificationsStopwatch.IsRunning && !IsEditingAchievement)
             {
                 NotificationTimer.Stop();
 
@@ -158,11 +171,20 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     if (notificationRequest.Achievement != null)
                     {
+                        // Subset and core alerts share the achievement element, so apply the style this one needs.
+                        // This also picks up a custom file moved or deleted since, and the page skips an unchanged video.
+                        SetAchievementSettings(SubsetAlertEnabled && notificationRequest.Achievement.IsSubset);
+
                         PlayingAchievement = true;
                         AlertsWindow.StartAchievementAlert(notificationRequest.Achievement);
                     }
                     else if (notificationRequest.GameInfoAndProgress != null)
                     {
+                        // The custom file may have been moved or deleted since settings were applied: re-apply so the
+                        // video, position and width match the timing the alert is about to use.
+                        if (UseCustomMastery != AppliedCustomMastery)
+                            SetMasterySettings();
+
                         PlayingAchievement = false;
                         AlertsWindow.StartMasteryAlert(notificationRequest.GameInfoAndProgress);
                     }
@@ -173,7 +195,7 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         private async void RunNotificationTask()
         {
-            NotificationsStopwatch = Stopwatch.StartNew();
+            Stopwatch watch = NotificationsStopwatch = Stopwatch.StartNew();
 
             AnimationInPlayed = false;
             AnimationOutPlayed = false;
@@ -193,11 +215,35 @@ namespace Retro_Achievement_Tracker.Controllers
             int masteryInTime = MasteryInTime;
             int masteryOutTime = MasteryOutTime;
 
-            while (NotificationsStopwatch.IsRunning)
+            // Watchdog: a video that stops reporting progress (never starts, unsupported codec, page reloaded
+            // by a file change) would otherwise hold the queue forever. Healthy videos of any length keep
+            // sending timeupdate, so only a stall trips it.
+            float lastProgress = -1;
+            long lastProgressAt = 0;
+
+            // Closing and reopening the window starts a new queue (Show): this alert's loop ends with the old one.
+            while (watch == NotificationsStopwatch && watch.IsRunning)
             {
+                float progress = PlayingAchievement ? AchievementPlayingTime : MasteryPlayingTime;
+
+                if (progress != lastProgress)
+                {
+                    lastProgress = progress;
+                    lastProgressAt = watch.ElapsedMilliseconds;
+                }
+                else if (watch.ElapsedMilliseconds - lastProgressAt > 15000)
+                {
+                    // Never slid in: skip it. Slid in: the out-slide below takes the card off screen.
+                    if (!AnimationInPlayed)
+                        AnimationOutPlayed = true;
+
+                    AnimationInPlayed = true;
+                    IsPlaying = false;
+                }
+
                 if (AnimationOutPlayed && AnimationInPlayed && !IsPlaying)
                 {
-                    NotificationsStopwatch.Stop();
+                    watch.Stop();
 
                     if (!IsEditingAchievement)
                     {
@@ -205,7 +251,8 @@ namespace Retro_Achievement_Tracker.Controllers
 
                         await Task.Delay(500);
 
-                        StartNewTimer();
+                        if (watch == NotificationsStopwatch)
+                            StartNewTimer();
                     }
                 }
 
@@ -220,7 +267,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
                         await Task.Delay(achievementInSpeed);
                     }
-                    else if (!AnimationOutPlayed && AchievementPlayingTime > achievementOutTime)
+                    else if (!AnimationOutPlayed && (AchievementPlayingTime > achievementOutTime || (AnimationInPlayed && !IsPlaying)))
                     {
                         AnimationDirection outDirection = AchievementOutDirection;
 
@@ -241,7 +288,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
                         await Task.Delay(masteryInSpeed);
                     }
-                    else if (!AnimationOutPlayed && MasteryPlayingTime > masteryOutTime)
+                    else if (!AnimationOutPlayed && (MasteryPlayingTime > masteryOutTime || (AnimationInPlayed && !IsPlaying)))
                     {
                         AnimationDirection outDirection = MasteryOutDirection;
 
@@ -256,6 +303,10 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         private void StartNewTimer()
         {
+            // Never leave an older timer ticking alongside the new one.
+            NotificationTimer?.Stop();
+            NotificationTimer?.Dispose();
+
             NotificationTimer = new Timer
             {
                 Interval = 100,
@@ -275,7 +326,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 AlertsWindow.AssignJavaScriptVariables();
 
                 AlertsWindow.SetBorderBackgroundColor(BorderBackgroundColor);
-                AlertsWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                AlertsWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
                 if (BorderEnabled)
                 {
@@ -297,8 +348,6 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     SetSimpleSettings();
                 }
-
-                AlertsWindow.SetClientSize();
             }
         }
         private void SetSimpleSettings()
@@ -324,25 +373,50 @@ namespace Retro_Achievement_Tracker.Controllers
             AlertsWindow.SetLineColor(LineColor);
             AlertsWindow.SetLineOutline(LineOutlineEnabled ? LineOutlineSize + "px solid " + LineOutlineColor : "0px");
         }
-        public void SetAchievementSettings()
+        // Re-applies whichever style (core or subset) the achievement element has now.
+        public void SetAchievementSettings() => SetAchievementSettings(AppliedSubsetStyle);
+        private void SetAchievementSettings(bool subset)
         {
-            // Check if the selected file is valid
-            bool useDefault = !CustomAchievementEnabled || !File.Exists(CustomAchievementFile);
+            AppliedSubsetStyle = subset;
 
-            AlertsWindow.SetAchievementVideo(!useDefault ? "https://appassets.customachievement/" + new FileInfo(CustomAchievementFile).Name : "https://appassets.video/achievement-notification.webm");
-            AlertsWindow.SetAchievementLeft(!useDefault ? CustomAchievementX : -25);
-            AlertsWindow.SetAchievementTop(!useDefault ? CustomAchievementY : 5);
-            AlertsWindow.SetAchievementWidth(!useDefault ? Convert.ToInt32(CustomAchievementScale * MediaHelper.GetVideoWidth(CustomAchievementFile), CultureInfo.CurrentCulture) : 1028);
+            // File names go into a URL: escaped, a "#" or "?" in one is part of the name instead of ending the path.
+
+            if (!UseCustomAchievementVideo)
+            {
+                AlertsWindow.SetAchievementVideo("https://appassets.video/achievement-notification.webm");
+                AlertsWindow.SetAchievementLeft(-25);
+                AlertsWindow.SetAchievementTop(5);
+                AlertsWindow.SetAchievementWidth(1028);
+            }
+            else if (subset)
+            {
+                AlertsWindow.SetAchievementVideo("https://appassets.customsubset/" + Uri.EscapeDataString(new FileInfo(CustomSubsetFile).Name));
+                AlertsWindow.SetAchievementLeft(CustomSubsetX);
+                AlertsWindow.SetAchievementTop(CustomSubsetY);
+                AlertsWindow.SetAchievementScale(CustomSubsetScale);
+            }
+            else
+            {
+                AlertsWindow.SetAchievementVideo("https://appassets.customachievement/" + Uri.EscapeDataString(new FileInfo(CustomAchievementFile).Name));
+                AlertsWindow.SetAchievementLeft(CustomAchievementX);
+                AlertsWindow.SetAchievementTop(CustomAchievementY);
+                AlertsWindow.SetAchievementScale(CustomAchievementScale);
+            }
+
+            AlertsWindow.SetAchievementSubset(subset ? SubsetTitleColor : string.Empty);
         }
         public void SetMasterySettings()
         {
-            // Check if the selected file is valid
-            bool useDefault = !CustomMasteryEnabled || !File.Exists(CustomMasteryFile);
+            AppliedCustomMastery = UseCustomMastery;
+            bool useDefault = !AppliedCustomMastery;
 
-            AlertsWindow.SetMasteryVideo(!useDefault ? "https://appassets.custommastery/" + new FileInfo(CustomMasteryFile).Name : "https://appassets.video/mastery-notification.webm");
+            AlertsWindow.SetMasteryVideo(!useDefault ? "https://appassets.custommastery/" + Uri.EscapeDataString(new FileInfo(CustomMasteryFile).Name) : "https://appassets.video/mastery-notification.webm");
             AlertsWindow.SetMasteryLeft(!useDefault ? CustomMasteryX : -25);
             AlertsWindow.SetMasteryTop(!useDefault ? CustomMasteryY : 5);
-            AlertsWindow.SetMasteryWidth(!useDefault ? Convert.ToInt32(CustomMasteryScale * MediaHelper.GetVideoWidth(CustomMasteryFile), CultureInfo.CurrentCulture) : 1028);
+            if (useDefault)
+                AlertsWindow.SetMasteryWidth(1028);
+            else
+                AlertsWindow.SetMasteryScale(CustomMasteryScale);
         }
         public void SendAchievementNotification(Achievement achievement)
         {
@@ -362,6 +436,8 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             if (IsOpen)
             {
+                // Edit mode positions the core custom video, whatever the last alert was.
+                SetAchievementSettings(false);
                 AlertsWindow.EnableAchievementEdit();
                 IsEditingAchievement = true;
             }
@@ -372,6 +448,9 @@ namespace Retro_Achievement_Tracker.Controllers
             {
                 AlertsWindow.DisableAchievementEdit();
                 IsEditingAchievement = false;
+                IsPlaying = false;
+
+                ResumeQueueAfterEdit();
             }
         }
         public void EnableMasteryEdit()
@@ -389,24 +468,40 @@ namespace Retro_Achievement_Tracker.Controllers
                 AlertsWindow.DisableMasteryEdit();
                 IsEditingAchievement = false;
                 IsPlaying = false;
+
+                ResumeQueueAfterEdit();
             }
+        }
+        // An alert that finished while editing skipped the timer restart (RunNotificationTask), so restart it here.
+        private void ResumeQueueAfterEdit()
+        {
+            if (!NotificationsStopwatch.IsRunning)
+                StartNewTimer();
         }
 
         /**
          * Variables
          */
-        private AnimationDirection MasteryOutDirection => CustomMasteryEnabled ? MasteryAnimationOut : AnimationDirection.UP;
-        private AnimationDirection MasteryInDirection => CustomMasteryEnabled ? MasteryAnimationIn : AnimationDirection.STATIC;
-        private AnimationDirection AchievementOutDirection => CustomAchievementEnabled ? AchievementAnimationOut : AnimationDirection.UP;
-        private AnimationDirection AchievementInDirection => CustomAchievementEnabled ? AchievementAnimationIn : AnimationDirection.STATIC;
-        private int MasteryOutTime => CustomMasteryEnabled ? CustomMasteryOutTime : 5200;
-        private int MasteryInTime => CustomMasteryEnabled ? CustomMasteryInTime : 0;
-        private int MasteryOutSpeed => CustomMasteryEnabled ? CustomMasteryOutSpeed : 700;
-        private int MasteryInSpeed => CustomMasteryEnabled ? CustomMasteryInSpeed : 0;
-        private int AchievementOutTime => CustomAchievementEnabled ? CustomAchievementOutTime : 5200;
-        private int AchievementInTime => CustomAchievementEnabled ? CustomAchievementInTime : 0;
-        private int AchievementOutSpeed => CustomAchievementEnabled ? CustomAchievementOutSpeed : 700;
-        private int AchievementInSpeed => CustomAchievementEnabled ? CustomAchievementInSpeed : 0;
+        // Enabled with a missing file must fall back to default everywhere (video, position and timing alike).
+        private bool UseCustomAchievement => CustomAchievementEnabled && File.Exists(CustomAchievementFile);
+        private bool UseCustomMastery => CustomMasteryEnabled && File.Exists(CustomMasteryFile);
+        private bool UseCustomSubset => CustomSubsetEnabled && File.Exists(CustomSubsetFile);
+        private bool AppliedCustomMastery;
+        // Whether the achievement element is styled for a subset alert (issue #43), and so which custom video it uses.
+        private bool AppliedSubsetStyle;
+        private bool UseCustomAchievementVideo => AppliedSubsetStyle ? UseCustomSubset : UseCustomAchievement;
+        private AnimationDirection MasteryOutDirection => UseCustomMastery ? MasteryAnimationOut : AnimationDirection.UP;
+        private AnimationDirection MasteryInDirection => UseCustomMastery ? MasteryAnimationIn : AnimationDirection.STATIC;
+        private AnimationDirection AchievementOutDirection => !UseCustomAchievementVideo ? AnimationDirection.UP : AppliedSubsetStyle ? SubsetAnimationOut : AchievementAnimationOut;
+        private AnimationDirection AchievementInDirection => !UseCustomAchievementVideo ? AnimationDirection.STATIC : AppliedSubsetStyle ? SubsetAnimationIn : AchievementAnimationIn;
+        private int MasteryOutTime => UseCustomMastery ? CustomMasteryOutTime : 5200;
+        private int MasteryInTime => UseCustomMastery ? CustomMasteryInTime : 0;
+        private int MasteryOutSpeed => UseCustomMastery ? CustomMasteryOutSpeed : 700;
+        private int MasteryInSpeed => UseCustomMastery ? CustomMasteryInSpeed : 0;
+        private int AchievementOutTime => !UseCustomAchievementVideo ? 5200 : AppliedSubsetStyle ? CustomSubsetOutTime : CustomAchievementOutTime;
+        private int AchievementInTime => !UseCustomAchievementVideo ? 0 : AppliedSubsetStyle ? CustomSubsetInTime : CustomAchievementInTime;
+        private int AchievementOutSpeed => !UseCustomAchievementVideo ? 700 : AppliedSubsetStyle ? CustomSubsetOutSpeed : CustomAchievementOutSpeed;
+        private int AchievementInSpeed => !UseCustomAchievementVideo ? 0 : AppliedSubsetStyle ? CustomSubsetInSpeed : CustomAchievementInSpeed;
         public bool AchievementAlertEnable
         {
             get => Settings.Default.alerts_achievement_enable;
@@ -796,6 +891,17 @@ namespace Retro_Achievement_Tracker.Controllers
                 SetAllSettings();
             }
         }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.alerts_window_background_transparent;
+            set
+            {
+                Settings.Default.alerts_window_background_transparent = value;
+                Settings.Default.Save();
+
+                SetAllSettings();
+            }
+        }
         public bool CustomAchievementEnabled
         {
             get => Settings.Default.notification_custom_achievement_enable;
@@ -1083,6 +1189,12 @@ namespace Retro_Achievement_Tracker.Controllers
                 Settings.Default.notification_custom_achievement_file = value;
                 Settings.Default.Save();
 
+                // The new file may live in another folder: remap the virtual host or the video 404s.
+                if (IsOpen && CustomAchievementEnabled)
+                {
+                    AlertsWindow.SetCustomAchievementDirectorMapping();
+                }
+
                 SetAllSettings();
             }
         }
@@ -1093,6 +1205,11 @@ namespace Retro_Achievement_Tracker.Controllers
             {
                 Settings.Default.notification_custom_mastery_file = value;
                 Settings.Default.Save();
+
+                if (IsOpen && CustomMasteryEnabled)
+                {
+                    AlertsWindow.SetCustomMasteryDirectorMapping();
+                }
 
                 SetAllSettings();
             }
@@ -1105,6 +1222,96 @@ namespace Retro_Achievement_Tracker.Controllers
                 Settings.Default.auto_notifications = value;
                 Settings.Default.Save();
             }
+        }
+
+        // Subset alerts (issue #43): a title colour, plus an optional custom video with its own position and timing.
+        public bool SubsetAlertEnabled
+        {
+            get => Settings.Default.alerts_subset_enable;
+            set { Settings.Default.alerts_subset_enable = value; Settings.Default.Save(); }
+        }
+        public string SubsetTitleColor
+        {
+            get => Settings.Default.alerts_subset_title_color;
+            set { Settings.Default.alerts_subset_title_color = value; Settings.Default.Save(); SetAllSettings(); }
+        }
+        public bool CustomSubsetEnabled
+        {
+            get => Settings.Default.alerts_subset_custom_enable;
+            set
+            {
+                Settings.Default.alerts_subset_custom_enable = value;
+                Settings.Default.Save();
+
+                if (IsOpen && value)
+                    AlertsWindow.SetCustomSubsetDirectorMapping();
+
+                SetAllSettings();
+            }
+        }
+        public string CustomSubsetFile
+        {
+            get => Settings.Default.alerts_subset_custom_file;
+            set
+            {
+                Settings.Default.alerts_subset_custom_file = value;
+                Settings.Default.Save();
+
+                if (IsOpen && CustomSubsetEnabled)
+                    AlertsWindow.SetCustomSubsetDirectorMapping();
+
+                SetAllSettings();
+            }
+        }
+        public int CustomSubsetX
+        {
+            get => Settings.Default.alerts_subset_custom_x;
+            set { Settings.Default.alerts_subset_custom_x = value; Settings.Default.Save(); SetAllSettings(); }
+        }
+        public int CustomSubsetY
+        {
+            get => Settings.Default.alerts_subset_custom_y;
+            set { Settings.Default.alerts_subset_custom_y = value; Settings.Default.Save(); SetAllSettings(); }
+        }
+        public decimal CustomSubsetScale
+        {
+            get => Settings.Default.alerts_subset_custom_scale;
+            set { Settings.Default.alerts_subset_custom_scale = value; Settings.Default.Save(); SetAllSettings(); }
+        }
+        public int CustomSubsetInTime
+        {
+            get => Settings.Default.alerts_subset_custom_in_time;
+            set { Settings.Default.alerts_subset_custom_in_time = value; Settings.Default.Save(); }
+        }
+        public int CustomSubsetOutTime
+        {
+            get => Settings.Default.alerts_subset_custom_out_time;
+            set { Settings.Default.alerts_subset_custom_out_time = value; Settings.Default.Save(); }
+        }
+        public int CustomSubsetInSpeed
+        {
+            get => Settings.Default.alerts_subset_custom_in_speed;
+            set { Settings.Default.alerts_subset_custom_in_speed = value; Settings.Default.Save(); }
+        }
+        public int CustomSubsetOutSpeed
+        {
+            get => Settings.Default.alerts_subset_custom_out_speed;
+            set { Settings.Default.alerts_subset_custom_out_speed = value; Settings.Default.Save(); }
+        }
+        public AnimationDirection SubsetAnimationIn
+        {
+            get => ParseDirection(Settings.Default.alerts_subset_in_animation, AnimationDirection.STATIC);
+            set { Settings.Default.alerts_subset_in_animation = value.ToString(); Settings.Default.Save(); }
+        }
+        public AnimationDirection SubsetAnimationOut
+        {
+            get => ParseDirection(Settings.Default.alerts_subset_out_animation, AnimationDirection.UP);
+            set { Settings.Default.alerts_subset_out_animation = value.ToString(); Settings.Default.Save(); }
+        }
+        // Enum.TryParse also takes any number ("9"): only a named direction counts.
+        private static AnimationDirection ParseDirection(string stored, AnimationDirection fallback)
+        {
+            return Enum.TryParse(stored, out AnimationDirection value) && Enum.IsDefined(typeof(AnimationDirection), value) ? value : fallback;
         }
     }
 }

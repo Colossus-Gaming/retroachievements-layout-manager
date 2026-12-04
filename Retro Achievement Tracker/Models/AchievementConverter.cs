@@ -46,6 +46,10 @@ namespace Retro_Achievement_Tracker.Models
             {
                 Achievement.GameId = int.Parse(GameID.ToString());
             }
+            if (item["GameTitle"] != null)
+            {
+                Achievement.GameTitle = item["GameTitle"].ToString();
+            }
             if (Description != null)
             {
                 Achievement.Description = Description.ToString();

@@ -27,7 +27,7 @@ namespace Retro_Achievement_Tracker
         {
             await webView21.EnsureCoreWebView2Async(null);
 
-            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.tracker", @"images", CoreWebView2HostResourceAccessKind.DenyCors);
+            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.tracker", System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"images"), CoreWebView2HostResourceAccessKind.DenyCors);
             webView21.NavigateToString(Resources.recent_achievements_window);
         }
         protected override void OnClosed(EventArgs e)
@@ -40,9 +40,9 @@ namespace Retro_Achievement_Tracker
         {
             webView21.ExecuteScriptAsync("assignJavaScriptVariables();");
         }
-        public void SetWindowBackgroundColor(string value)
+        public void SetWindowBackgroundColor(string value, bool transparent)
         {
-            webView21.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", value));
+            MediaHelper.SetWindowBackground(this, webView21, value, transparent);
         }
         public void SetBorderBackgroundColor(string value)
         {
@@ -146,7 +146,7 @@ namespace Retro_Achievement_Tracker
         {
             for (int i = achievements.Count - 1; i >= 0; i--)
             {
-                webView21.ExecuteScriptAsync($"addAchievement({JsonConvert.SerializeObject(achievements[i])});");
+                webView21.ExecuteScriptAsync($"addAchievement({JsonConvert.SerializeObject(achievements[i])}, {JsonConvert.SerializeObject(RecentUnlocksController.Instance.GetBelowLineText(achievements[i]))});");
             }
         }
         public void SetClientSize()

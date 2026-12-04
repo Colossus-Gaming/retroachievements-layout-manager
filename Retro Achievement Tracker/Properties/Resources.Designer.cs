@@ -271,6 +271,15 @@ namespace Retro_Achievement_Tracker.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to the Rich Presence window page.
+        /// </summary>
+        internal static string rich_presence_window {
+            get {
+                return ResourceManager.GetString("rich_presence_window", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to &lt;!DOCTYPE html&gt;
         ///&lt;html&gt;
         ///&lt;head&gt;

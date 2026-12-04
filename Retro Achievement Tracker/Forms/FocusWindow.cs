@@ -26,7 +26,7 @@ namespace Retro_Achievement_Tracker
         {
             await webView21.EnsureCoreWebView2Async(null);
 
-            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.tracker", @"images", CoreWebView2HostResourceAccessKind.DenyCors);
+            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.tracker", System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"images"), CoreWebView2HostResourceAccessKind.DenyCors);
             webView21.NavigateToString(Resources.focus_window);
         }
         protected override void OnClosed(EventArgs e)
@@ -39,9 +39,9 @@ namespace Retro_Achievement_Tracker
         {
             webView21.ExecuteScriptAsync("assignJavaScriptVariables();");
         }
-        public void SetWindowBackgroundColor(string value)
+        public void SetWindowBackgroundColor(string value, bool transparent)
         {
-            webView21.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", value));
+            MediaHelper.SetWindowBackground(this, webView21, value, transparent);
         }
         public void SetBorderBackgroundColor(string value)
         {
@@ -121,20 +121,25 @@ namespace Retro_Achievement_Tracker
         {
             webView21.ExecuteScriptAsync("disableBorder();");
         }
+        // SetFocus waits between steps; the window may have closed by then (closing it mid-change used to throw).
+        private Task RunScript(string script)
+        {
+            return IsDisposed || webView21.CoreWebView2 == null ? Task.CompletedTask : webView21.ExecuteScriptAsync(script);
+        }
         public async void SetFocus(Achievement achievement)
         {
             if (achievement != null)
             {
-                await webView21.ExecuteScriptAsync("fadeOutFocus();");
+                await RunScript("fadeOutFocus();");
 
                 await Task.Delay(200);
 
-                await webView21.ExecuteScriptAsync($"addAchievement({JsonConvert.SerializeObject(achievement)});");
+                await RunScript($"addAchievement({JsonConvert.SerializeObject(achievement)});");
 
                 await Task.Delay(200);
 
-                await webView21.ExecuteScriptAsync("fadeInFocus();");
-                await webView21.ExecuteScriptAsync("fadeInAchievementDescription();");
+                await RunScript("fadeInFocus();");
+                await RunScript("fadeInAchievementDescription();");
             }
             else
             {
@@ -143,16 +148,16 @@ namespace Retro_Achievement_Tracker
         }
         public async void SetFocus(GameInfo gameInfo)
         {
-            await webView21.ExecuteScriptAsync("fadeOutFocus();");
+            await RunScript("fadeOutFocus();");
 
             await Task.Delay(200);
 
-            await webView21.ExecuteScriptAsync($"addGameInfo({JsonConvert.SerializeObject(gameInfo)});");
+            await RunScript($"addGameInfo({JsonConvert.SerializeObject(gameInfo)});");
 
             await Task.Delay(200);
 
-            await webView21.ExecuteScriptAsync("fadeInFocus();");
-            await webView21.ExecuteScriptAsync("fadeInMasteryDescription();");
+            await RunScript("fadeInFocus();");
+            await RunScript("fadeInMasteryDescription();");
         }
         public void HideFocus()
         {
@@ -162,7 +167,7 @@ namespace Retro_Achievement_Tracker
         {
             Invoke(new Action(() =>
             {
-                ClientSize = new Size(700, 165);
+                ClientSize = new Size(FocusController.Instance.WindowSizeX, FocusController.Instance.WindowSizeY);
             }));
         }
         private void NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)

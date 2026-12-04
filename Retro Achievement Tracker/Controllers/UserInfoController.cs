@@ -38,6 +38,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     UserInfoWindow = new UserInfoWindow();
                 }
+                UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 UserInfoWindow.Show();
             }
         }
@@ -72,7 +73,7 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public void SetAllSettings()
         {
-            UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+            UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
             if (AdvancedSettingsEnabled)
             {
@@ -149,7 +150,21 @@ namespace Retro_Achievement_Tracker.Controllers
 
                 if (IsOpen)
                 {
-                    UserInfoWindow.SetWindowBackgroundColor(value);
+                    UserInfoWindow.SetWindowBackgroundColor(value, WindowTransparent);
+                }
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.stats_window_background_transparent;
+            set
+            {
+                Settings.Default.stats_window_background_transparent = value;
+                Settings.Default.Save();
+
+                if (IsOpen)
+                {
+                    UserInfoWindow.SetWindowBackgroundColor(WindowBackgroundColor, value);
                 }
             }
         }
@@ -408,10 +423,10 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public string TruePointsName
         {
-            get => Settings.Default.stats_game_true_points_name;
+            get => Settings.Default.stats_true_points_name;
             set
             {
-                Settings.Default.stats_game_true_points_name = value;
+                Settings.Default.stats_true_points_name = value;
                 Settings.Default.Save();
 
                 UpdateUserInfo();

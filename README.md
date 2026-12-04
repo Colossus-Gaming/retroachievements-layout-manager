@@ -1,6 +1,6 @@
 # Retro Achievements Tracker
 
-Tracker for hunting **hardcore** [Retro Achievements](https://retroachievements.org) and enchancing live-streaming layouts with Retro Achievement data about your profile and the game you're currently playing. Provides windows to provide notifications when achievements unlock as well as other values (rank, ratio, awards, etc.) change.
+Tracker for hunting **hardcore** [Retro Achievements](https://retroachievements.org) and enhancing live-streaming layouts with Retro Achievement data about your profile and the game you're currently playing. Provides windows to provide notifications when achievements unlock as well as other values (rank, ratio, awards, etc.) change.
 
 ## Main Window
 
@@ -35,7 +35,7 @@ Window for showing animated alerts when a tracker timer update detects new achie
 
 `Alerts Window`
 
-### Chromium requires a user interact with a page before video elements will play. The video type should be `.webm` extention for best usage
+> **Note:** Chromium requires a user to interact with a page before video elements will play. The video type should be `.webm` extension for best usage.
 
 ![Alerts Window](https://i.imgur.com/gcdeyWL.png)
 
@@ -148,6 +148,12 @@ Window for displaying game stats as it pertains to your progress. This includes 
 - Font customization allows for changing `Font Family`, `Font Color`, `Font Outline`, `Font Outline Color`, and `Font Outline Size`.
 - `Display Text` Allows the user to override label names or disable them completely.
 
+## Capturing the Windows in OBS
+
+Add each window as a **Window Capture** and set its **Capture Method** to **Windows 10 (1903 and up)**. The windows draw with WebView2, which BitBlt can't see: BitBlt, and Automatic (which picks BitBlt for these windows), capture a plain rectangle.
+
+Check **Transparent** next to a window's background colour to make the background see-through in the capture, so the scene behind it shows without a chroma key. Unchecked, the background colour is captured as it is, for a Chroma Key filter.
+
 ## Browser-Sensitive Icons
 
 - Profile pic: navigates to user's profile page on Retro Achievements.
@@ -254,3 +260,27 @@ Text files are generated in the `stream-labels` folder. There are individual fil
    "retroRatio":"3.27%"
 }
 ```
+
+## Building and Testing
+
+Build and test with Visual Studio 2022 or later (or its MSBuild), not `dotnet build`: the app is a .NET Framework 4.7.2 WinForms project.
+
+```powershell
+$msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
+$vstest  = "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestPlatform\vstest.console.exe"
+
+& $msbuild "Retro Achievement Tracker.Tests\Retro Achievement Tracker.Tests.csproj" -restore -p:Configuration=Debug
+& $vstest  "Retro Achievement Tracker.Tests\bin\Debug\net48\Retro Achievement Tracker.Tests.dll"
+```
+
+The tests never call RetroAchievements: `Support/FakeRa.cs` is a WireMock stand-in for the v1 and v2 endpoints the app uses. Test Explorer in Visual Studio runs them too.
+
+- Unit and integration tests run in-process. Settings are kept in memory and files are written to a temp folder, so your own settings and stream labels are left alone.
+- `TestCategory=Overlay` tests open the real overlay windows (WebView2) on the desktop. They need internet access, because the overlay pages load jQuery from a CDN.
+- `TestCategory=EndToEnd` tests launch the built app and drive it with FlaUI. Leave the desktop alone while they run. Skip them with `--TestCaseFilter:"TestCategory!=EndToEnd"`.
+- `TestCategory=Obs` runs only when asked for by name (`--TestCaseFilter:"TestCategory=Obs"`). It captures the Game Info window in OBS and checks that Transparent shows the scene behind it. Point it at OBS's websocket with `RAT_OBS_URL` (e.g. `ws://127.0.0.1:4455`) and `RAT_OBS_PASSWORD`. It puts a temporary scene on air for a few seconds, so it skips an OBS that is streaming, recording or running its virtual camera, and switches back afterwards. It also skips when another tracker has a Game Info window open. It saves its screenshots to `RAT_OBS_OUT`.
+
+The end-to-end tests use two environment variables that also work when running the app by hand:
+
+- `RAT_TEST_SERVER` sends every RetroAchievements, media and update request to a server on this machine (`localhost` or `127.0.0.1` only; anything else is ignored).
+- `RAT_POLL_SECONDS` changes the 30 second poll interval.

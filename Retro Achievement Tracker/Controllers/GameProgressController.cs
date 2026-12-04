@@ -42,6 +42,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     GameProgressWindow = new GameProgressWindow();
                 }
+                GameProgressWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 GameProgressWindow.Show();
             }
         }
@@ -64,7 +65,7 @@ namespace Retro_Achievement_Tracker.Controllers
                     GameProgressWindow.SetGamePointsValue(gamePointsEarned + " " + DividerCharacter + " " + gamePointsPossible);
                     GameProgressWindow.SetGameTruePointsValue(gameTruePointsEarned + " " + DividerCharacter + " " + gameTruePointsPossible);
                     GameProgressWindow.SetGameRatioValue(GameRatio);
-                    GameProgressWindow.SetCompletedValue(completed + " %");
+                    GameProgressWindow.SetCompletedValue(completed + "%");
                 }
 
                 GameProgressWindow.SetGameAchievementsVisibility(AchievementsEnabled);
@@ -82,7 +83,7 @@ namespace Retro_Achievement_Tracker.Controllers
         {
             if (IsOpen)
             {
-                GameProgressWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                GameProgressWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
                 if (AdvancedSettingsEnabled)
                 {
@@ -190,6 +191,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.game_stats_window_background_color = value;
+                Settings.Default.Save();
+
+                UpdateGameProgress();
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.game_stats_window_background_transparent;
+            set
+            {
+                Settings.Default.game_stats_window_background_transparent = value;
                 Settings.Default.Save();
 
                 UpdateGameProgress();
@@ -406,10 +418,10 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public int ValueOutlineSize
         {
-            get => Settings.Default.stats_value_outline_size;
+            get => Settings.Default.game_stats_value_outline_size;
             set
             {
-                Settings.Default.stats_value_outline_size = value;
+                Settings.Default.game_stats_value_outline_size = value;
                 Settings.Default.Save();
 
                 UpdateGameProgress();

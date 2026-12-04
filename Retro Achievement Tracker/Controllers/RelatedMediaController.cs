@@ -39,6 +39,7 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     RelatedMediaWindow = new RelatedMediaWindow();
                 }
+                RelatedMediaWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
                 RelatedMediaWindow.Show();
             }
         }
@@ -47,7 +48,7 @@ namespace Retro_Achievement_Tracker.Controllers
             if (IsOpen)
             {
                 RelatedMediaWindow.AssignJavaScriptVariables();
-                RelatedMediaWindow.SetWindowBackgroundColor(WindowBackgroundColor);
+                RelatedMediaWindow.SetWindowBackgroundColor(WindowBackgroundColor, WindowTransparent);
 
                 UpdateImage(forceUpdate);
 
@@ -118,7 +119,8 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     RelatedMediaWindow.HideImage();
 
-                    if (imageUri.Contains(".png") || imageUri.Contains(".jpg") || imageUri.Contains(".jpeg"))
+                    // RA pictures are null until a game has loaded; the window can be open before that.
+                    if (imageUri != null && (imageUri.Contains(".png") || imageUri.Contains(".jpg") || imageUri.Contains(".jpeg")))
                     {
                         await Task.Delay(500);
 
@@ -139,6 +141,17 @@ namespace Retro_Achievement_Tracker.Controllers
             set
             {
                 Settings.Default.related_media_window_background_color = value;
+                Settings.Default.Save();
+
+                SetAllSettings(false);
+            }
+        }
+        public bool WindowTransparent
+        {
+            get => Settings.Default.related_media_window_background_transparent;
+            set
+            {
+                Settings.Default.related_media_window_background_transparent = value;
                 Settings.Default.Save();
 
                 SetAllSettings(false);

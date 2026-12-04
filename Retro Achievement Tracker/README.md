@@ -1,6 +1,6 @@
 # Retro Achievements Tracker
 
-Tracker for hunting [Retro Achievements](https://retroachievements.org) and enchancing live-streaming layouts with Retro Achievement data about your profile and the game you're currently playing. Provides pre-rendered and animated windows to provide notifications when achievements unlock and other values (rank, ratio, awards, etc.) change.
+Tracker for hunting [Retro Achievements](https://retroachievements.org) and enhancing live-streaming layouts with Retro Achievement data about your profile and the game you're currently playing. Provides pre-rendered and animated windows to provide notifications when achievements unlock and other values (rank, ratio, awards, etc.) change.
 
 ## Control Window
 
@@ -45,7 +45,7 @@ Window for showing animated alerts when a tracker timer update detects new achie
 
 `Alerts Window Prompt`
 
-### Chromium requires a user interact with a page before video elements will play. The video type should be `.webm` extention for best usage
+> **Note:** Chromium requires a user to interact with a page before video elements will play. The video type should be `.webm` extension for best usage.
 
 ![Alerts Window](https://i.imgur.com/eZGSB8m.png)
 
@@ -180,7 +180,7 @@ Built-In browser and RSS feed reader. The browser can be opened manually by clic
 - Profile pic: navigates to user's profile page on Retro Achievements.
 - Game icon: navigates to the game's page on Retro Achievements.
 - Focus icon: navigates to the achievement's page on Retro Achievements.
-- RSS Feed `NEWS` renders a preview of content. All other types go directy to the activity on Retro Achievements.
+- RSS Feed `NEWS` renders a preview of content. All other types go directly to the activity on Retro Achievements.
 
 ## Text Files
 

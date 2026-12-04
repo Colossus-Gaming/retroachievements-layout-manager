@@ -170,6 +170,7 @@
   <ItemGroup>
     <Compile Include="Controllers\AchievementListController.cs" />
     <Compile Include="Controllers\RelatedMediaController.cs" />
+    <Compile Include="Controllers\RichPresenceController.cs" />
     <Compile Include="Controllers\AlertsController.cs" />
     <Compile Include="Controllers\FocusController.cs" />
     <Compile Include="Controllers\GameInfoController.cs" />
@@ -193,6 +194,12 @@
     </Compile>
     <Compile Include="Forms\RelatedMediaWindow.Designer.cs">
       <DependentUpon>RelatedMediaWindow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\RichPresenceWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\RichPresenceWindow.Designer.cs">
+      <DependentUpon>RichPresenceWindow.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\RecentAchievementsWindow.cs">
       <SubType>Form</SubType>
@@ -232,13 +239,15 @@
     <Compile Include="Models\GameInfoConverter.cs" />
     <Compile Include="Models\NotificationRequest.cs" />
     <Compile Include="Controllers\StreamLabelController.cs" />
-    <Compile Include="Models\UserRankAndScore.cs" />
-    <Compile Include="Models\UserRankAndScoreConverter.cs" />
     <Compile Include="Models\UserSummaryConverter.cs" />
     <Compile Include="Models\UserSummary.cs" />
     <Compile Include="Http\RetroAchievementAPIClient.cs" />
+    <Compile Include="Tracker.cs" />
     <Compile Include="Forms\MainWindow.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MainWindow.SubsetAlerts.cs">
+      <DependentUpon>MainWindow.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\MainWindow.Designer.cs">
       <DependentUpon>MainWindow.cs</DependentUpon>
@@ -265,6 +274,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\RelatedMediaWindow.resx">
       <DependentUpon>RelatedMediaWindow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\RichPresenceWindow.resx">
+      <DependentUpon>RichPresenceWindow.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\UserInfoWindow.resx">
       <DependentUpon>UserInfoWindow.cs</DependentUpon>
@@ -302,9 +314,6 @@
     </PackageReference>
     <PackageReference Include="HtmlAgilityPack">
       <Version>1.11.65</Version>
-    </PackageReference>
-    <PackageReference Include="MediaToolkit">
-      <Version>1.1.0.1</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.Web.WebView2">
       <Version>1.0.2739.15</Version>
@@ -347,6 +356,7 @@
     <EmbeddedResource Include="Resources\focus-window.html" />
     <None Include="Resources\green-button.png" />
     <EmbeddedResource Include="Resources\user-info-window.html" />
+    <EmbeddedResource Include="Resources\rich-presence-window.html" />
     <EmbeddedResource Include="Resources\alerts-window.html" />
     <Content Include="Resources\image.ico" />
     <None Include="Resources\red-button.png" />

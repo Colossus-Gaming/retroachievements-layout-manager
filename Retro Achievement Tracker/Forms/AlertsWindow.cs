@@ -28,8 +28,8 @@ namespace Retro_Achievement_Tracker.Forms
         {
             await webView21.EnsureCoreWebView2Async(null);
 
-            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.images", @"images", CoreWebView2HostResourceAccessKind.DenyCors);
-            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.video", @"video", CoreWebView2HostResourceAccessKind.DenyCors);
+            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.images", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"images"), CoreWebView2HostResourceAccessKind.DenyCors);
+            webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.video", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"video"), CoreWebView2HostResourceAccessKind.DenyCors);
 
             if (AlertsController.Instance.CustomAchievementEnabled && File.Exists(AlertsController.Instance.CustomAchievementFile))
             {
@@ -41,6 +41,11 @@ namespace Retro_Achievement_Tracker.Forms
                 webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.custommastery", new FileInfo(AlertsController.Instance.CustomMasteryFile).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
             }
 
+            if (AlertsController.Instance.CustomSubsetEnabled && File.Exists(AlertsController.Instance.CustomSubsetFile))
+            {
+                webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.customsubset", new FileInfo(AlertsController.Instance.CustomSubsetFile).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
+            }
+
             webView21.CoreWebView2.WebMessageReceived += MessageReceived;
 
             webView21.NavigateToString(Resources.alerts_window);
@@ -48,7 +53,7 @@ namespace Retro_Achievement_Tracker.Forms
         public void SetCustomAchievementDirectorMapping()
         {
             // Check if the selected file is valid
-            string  file = AlertsController.Instance.CustomAchievementFile;
+            string file = AlertsController.Instance.CustomAchievementFile;
             if (File.Exists(file))
             {
                 webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.customachievement", new FileInfo(file).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
@@ -57,14 +62,27 @@ namespace Retro_Achievement_Tracker.Forms
         }
         public void SetCustomMasteryDirectorMapping()
         {
-            
             // Check if the selected file is valid
-            string  file = AlertsController.Instance.CustomMasteryFile;
+            string file = AlertsController.Instance.CustomMasteryFile;
             if (File.Exists(file))
             {
                 webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.custommastery", new FileInfo(file).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
                 webView21.NavigateToString(Resources.alerts_window);
             }
+        }
+        public void SetCustomSubsetDirectorMapping()
+        {
+            string file = AlertsController.Instance.CustomSubsetFile;
+            if (File.Exists(file))
+            {
+                webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.customsubset", new FileInfo(file).Directory.FullName, CoreWebView2HostResourceAccessKind.DenyCors);
+                webView21.NavigateToString(Resources.alerts_window);
+            }
+        }
+        // A colour recolours the title for a subset alert; an empty string goes back to the core look.
+        public void SetAchievementSubset(string color)
+        {
+            webView21.ExecuteScriptAsync("setAchievementSubset(" + JsonConvert.SerializeObject(color) + ");");
         }
         private void MessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs args)
         {
@@ -80,11 +98,11 @@ namespace Retro_Achievement_Tracker.Forms
             }
             else if (content.StartsWith("setAchievementPlayingTime"))
             {
-                AlertsController.Instance.AchievementPlayingTime = float.Parse(content.Replace("setAchievementPlayingTime", "").Replace(",", "."), CultureInfo.CurrentCulture) * 1000;
+                AlertsController.Instance.AchievementPlayingTime = float.Parse(content.Replace("setAchievementPlayingTime", "").Replace(",", "."), CultureInfo.InvariantCulture) * 1000;
             }
             else if (content.StartsWith("setMasteryPlayingTime"))
             {
-                AlertsController.Instance.MasteryPlayingTime = float.Parse(content.Replace("setMasteryPlayingTime", "").Replace(",", "."), CultureInfo.CurrentCulture) * 1000;
+                AlertsController.Instance.MasteryPlayingTime = float.Parse(content.Replace("setMasteryPlayingTime", "").Replace(",", "."), CultureInfo.InvariantCulture) * 1000;
             }
         }
         protected override void OnClosed(EventArgs e)
@@ -97,9 +115,9 @@ namespace Retro_Achievement_Tracker.Forms
         {
             webView21.ExecuteScriptAsync("assignJavaScriptVariables();");
         }
-        public void SetWindowBackgroundColor(string value)
+        public void SetWindowBackgroundColor(string value, bool transparent)
         {
-            webView21.ExecuteScriptAsync(string.Format("setWindowBackgroundColor(\"{0}\");", value));
+            MediaHelper.SetWindowBackground(this, webView21, value, transparent);
         }
         public void SetBorderBackgroundColor(string value)
         {
@@ -247,6 +265,17 @@ namespace Retro_Achievement_Tracker.Forms
             webView21.ExecuteScriptAsync(string.Format("setMasteryWidth(\"{0}\");", value + "px"));
         }
 
+        // The page multiplies the scale by the video's own width (issues #35/#44).
+        public void SetAchievementScale(decimal value)
+        {
+            webView21.ExecuteScriptAsync(string.Format(CultureInfo.InvariantCulture, "setAchievementScale({0});", value));
+        }
+
+        public void SetMasteryScale(decimal value)
+        {
+            webView21.ExecuteScriptAsync(string.Format(CultureInfo.InvariantCulture, "setMasteryScale({0});", value));
+        }
+
         public void SetAchievementIn(int value, AnimationDirection animationDirection)
         {
             Invoke(new Action(() =>
@@ -354,13 +383,6 @@ namespace Retro_Achievement_Tracker.Forms
         public void SetMasteryVideo(string filePath)
         {
             webView21.ExecuteScriptAsync(string.Format("setMasteryVideo(\"{0}\");", filePath));
-        }
-        public void SetClientSize()
-        {
-            Invoke(new Action(() =>
-            {
-                ClientSize = new Size(1024, 768);
-            }));
         }
         private void NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)
         {

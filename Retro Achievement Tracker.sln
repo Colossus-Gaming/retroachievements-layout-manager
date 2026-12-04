@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Retro Achievement Tracker",
 EndProject
 Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "Installer", "Installer\Installer.vdproj", "{B31D573F-84EB-4DFD-A23E-22B8C60D51C3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Retro Achievement Tracker.Tests", "Retro Achievement Tracker.Tests\Retro Achievement Tracker.Tests.csproj", "{B96DD5A9-38CF-4E4B-9524-C12758DB482B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,26 @@ Global
 		{B31D573F-84EB-4DFD-A23E-22B8C60D51C3}.Release|ARM64.ActiveCfg = Release
 		{B31D573F-84EB-4DFD-A23E-22B8C60D51C3}.Release|x64.ActiveCfg = Release
 		{B31D573F-84EB-4DFD-A23E-22B8C60D51C3}.Release|x86.ActiveCfg = Release
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|ARM.Build.0 = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|x64.Build.0 = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Debug|x86.Build.0 = Debug|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|ARM.ActiveCfg = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|ARM.Build.0 = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|ARM64.Build.0 = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|x64.ActiveCfg = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|x64.Build.0 = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|x86.ActiveCfg = Release|Any CPU
+		{B96DD5A9-38CF-4E4B-9524-C12758DB482B}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -2488,6 +2488,18 @@ namespace Retro_Achievement_Tracker.Properties {
                 this["game_stats_name_outline_size"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public int game_stats_value_outline_size {
+            get {
+                return ((int)(this["game_stats_value_outline_size"]));
+            }
+            set {
+                this["game_stats_value_outline_size"] = value;
+            }
+        }
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
@@ -2882,6 +2894,366 @@ namespace Retro_Achievement_Tracker.Properties {
             }
             set {
                 this["previously_played_game"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("700")]
+        public int focus_window_size_x {
+            get {
+                return ((int)(this["focus_window_size_x"]));
+            }
+            set {
+                this["focus_window_size_x"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("165")]
+        public int focus_window_size_y {
+            get {
+                return ((int)(this["focus_window_size_y"]));
+            }
+            set {
+                this["focus_window_size_y"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool focus_window_background_transparent {
+            get {
+                return ((bool)(this["focus_window_background_transparent"]));
+            }
+            set {
+                this["focus_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool alerts_window_background_transparent {
+            get {
+                return ((bool)(this["alerts_window_background_transparent"]));
+            }
+            set {
+                this["alerts_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool stats_window_background_transparent {
+            get {
+                return ((bool)(this["stats_window_background_transparent"]));
+            }
+            set {
+                this["stats_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool game_info_window_background_transparent {
+            get {
+                return ((bool)(this["game_info_window_background_transparent"]));
+            }
+            set {
+                this["game_info_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool game_stats_window_background_transparent {
+            get {
+                return ((bool)(this["game_stats_window_background_transparent"]));
+            }
+            set {
+                this["game_stats_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool last_five_window_background_transparent {
+            get {
+                return ((bool)(this["last_five_window_background_transparent"]));
+            }
+            set {
+                this["last_five_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool achievement_list_window_background_transparent {
+            get {
+                return ((bool)(this["achievement_list_window_background_transparent"]));
+            }
+            set {
+                this["achievement_list_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool related_media_window_background_transparent {
+            get {
+                return ((bool)(this["related_media_window_background_transparent"]));
+            }
+            set {
+                this["related_media_window_background_transparent"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Date")]
+        public string recent_achievements_below_line {
+            get {
+                return ((string)(this["recent_achievements_below_line"]));
+            }
+            set {
+                this["recent_achievements_below_line"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool recent_achievements_local_time {
+            get {
+                return ((bool)(this["recent_achievements_local_time"]));
+            }
+            set {
+                this["recent_achievements_local_time"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool auto_rich_presence {
+            get {
+                return ((bool)(this["auto_rich_presence"]));
+            }
+            set {
+                this["auto_rich_presence"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Calibri")]
+        public string rich_presence_font_family_name {
+            get {
+                return ((string)(this["rich_presence_font_family_name"]));
+            }
+            set {
+                this["rich_presence_font_family_name"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("#000000")]
+        public string rich_presence_font_color_hex_code {
+            get {
+                return ((string)(this["rich_presence_font_color_hex_code"]));
+            }
+            set {
+                this["rich_presence_font_color_hex_code"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("#FF00FF")]
+        public string rich_presence_window_background_color {
+            get {
+                return ((string)(this["rich_presence_window_background_color"]));
+            }
+            set {
+                this["rich_presence_window_background_color"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool rich_presence_window_background_transparent {
+            get {
+                return ((bool)(this["rich_presence_window_background_transparent"]));
+            }
+            set {
+                this["rich_presence_window_background_transparent"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool alerts_subset_enable {
+            get {
+                return ((bool)(this["alerts_subset_enable"]));
+            }
+            set {
+                this["alerts_subset_enable"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("#B57EDC")]
+        public string alerts_subset_title_color {
+            get {
+                return ((string)(this["alerts_subset_title_color"]));
+            }
+            set {
+                this["alerts_subset_title_color"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool alerts_subset_custom_enable {
+            get {
+                return ((bool)(this["alerts_subset_custom_enable"]));
+            }
+            set {
+                this["alerts_subset_custom_enable"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string alerts_subset_custom_file {
+            get {
+                return ((string)(this["alerts_subset_custom_file"]));
+            }
+            set {
+                this["alerts_subset_custom_file"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int alerts_subset_custom_x {
+            get {
+                return ((int)(this["alerts_subset_custom_x"]));
+            }
+            set {
+                this["alerts_subset_custom_x"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int alerts_subset_custom_y {
+            get {
+                return ((int)(this["alerts_subset_custom_y"]));
+            }
+            set {
+                this["alerts_subset_custom_y"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1.00")]
+        public decimal alerts_subset_custom_scale {
+            get {
+                return ((decimal)(this["alerts_subset_custom_scale"]));
+            }
+            set {
+                this["alerts_subset_custom_scale"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("300")]
+        public int alerts_subset_custom_in_time {
+            get {
+                return ((int)(this["alerts_subset_custom_in_time"]));
+            }
+            set {
+                this["alerts_subset_custom_in_time"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("300")]
+        public int alerts_subset_custom_out_time {
+            get {
+                return ((int)(this["alerts_subset_custom_out_time"]));
+            }
+            set {
+                this["alerts_subset_custom_out_time"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("500")]
+        public int alerts_subset_custom_in_speed {
+            get {
+                return ((int)(this["alerts_subset_custom_in_speed"]));
+            }
+            set {
+                this["alerts_subset_custom_in_speed"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("500")]
+        public int alerts_subset_custom_out_speed {
+            get {
+                return ((int)(this["alerts_subset_custom_out_speed"]));
+            }
+            set {
+                this["alerts_subset_custom_out_speed"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("STATIC")]
+        public string alerts_subset_in_animation {
+            get {
+                return ((string)(this["alerts_subset_in_animation"]));
+            }
+            set {
+                this["alerts_subset_in_animation"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("UP")]
+        public string alerts_subset_out_animation {
+            get {
+                return ((string)(this["alerts_subset_out_animation"]));
+            }
+            set {
+                this["alerts_subset_out_animation"] = value;
             }
         }
     }

@@ -376,19 +376,19 @@
         function setDescriptionColor(color) {
             achievementDescriptionElement.style.color = color;
             masteryAchievementsElement.style.color = color;
-            masteryPointsElementElement.style.color = color;
+            masteryPointsElement.style.color = color;
         }
         function setDescriptionOutlineColor(color) {
             achievementDescriptionElement.style.webkitTextStroke = color;
             masteryAchievementsElement.style.webkitTextStroke = color;
-            masteryPointsElementElement.style.webkitTextStroke = color;
+            masteryPointsElement.style.webkitTextStroke = color;
         }
         function setPointsFontFamily(fontFamily, lineSpacing) {
             achievementPointsElement.style.lineHeight = lineSpacing;
-            achievementPointsElement.style.fontFamily = lineHeight;
+            achievementPointsElement.style.fontFamily = fontFamily;
 
             masteryPointsElement.style.lineHeight = lineSpacing;
-            masteryPointsElement.style.fontFamily = lineHeight;
+            masteryPointsElement.style.fontFamily = fontFamily;
 
             textFit(achievementPointsElement);
             textFit(masteryPointsElement);
@@ -437,11 +437,18 @@
             textFit(masteryAchievementsElement, { alignVert: true, alignHoriz: true, multiLine: true, reProcess: true });
             textFit(masteryPointsElement, { alignVert: true, alignHoriz: true, multiLine: true, reProcess: true });
         }
+        // Every settings change re-sends the src; setting it again, even unchanged, reloads the video and
+        // stops a playing alert or preview at its first frame, so only set it when it actually changes.
         function setAchievementVideo(video) {
-            $("#achievement-video").attr('src', video);
+            if ($("#achievement-video").attr('src') !== video) $("#achievement-video").attr('src', video);
+        }
+        // Subset alerts (issue #43) show the title in their own colour; the stylesheet rule beats the inline font colour.
+        function setAchievementSubset(color) {
+            achievementElement.style.setProperty('--subset-color', color);
+            achievementElement.classList.toggle('subset', color !== '');
         }
         function setMasteryVideo(video) {
-            $("#mastery-video").attr('src', video);
+            if ($("#mastery-video").attr('src') !== video) $("#mastery-video").attr('src', video);
         }
         function enableBorder() {
             $("#achievement-border").attr('src', 'https://appassets.images/notification-background.png');
@@ -498,8 +505,20 @@
         function setAchievementTop(value) {
             achievementVideoElement.style.top = value;
         }
+        // Issues #35/#44: a custom video is sized from its own width, which the browser knows once the
+        // metadata has loaded (MediaToolkit can't read every file). A scale of 0 means a fixed width.
+        var achievementScale = 0;
+        var masteryScale = 0;
+        function scaleVideo(video, scale) {
+            if (scale > 0) video.style.width = video.videoWidth > 0 ? (video.videoWidth * scale) + "px" : "";
+        }
         function setAchievementWidth(value) {
+            achievementScale = 0;
             achievementVideoElement.style.width = value;
+        }
+        function setAchievementScale(value) {
+            achievementScale = value;
+            scaleVideo(achievementVideoElement, value);
         }
         function setMasteryLeft(value) {
             masteryVideoElement.style.left = value;
@@ -508,7 +527,12 @@
             masteryVideoElement.style.top = value;
         }
         function setMasteryWidth(value) {
+            masteryScale = 0;
             masteryVideoElement.style.width = value;
+        }
+        function setMasteryScale(value) {
+            masteryScale = value;
+            scaleVideo(masteryVideoElement, value);
         }
         function animateAchievementInUp(value) {
             achievementElement.animate([{ left: '165px', top: '-310px' }, { left: '165px', top: '220px' }], { interations: 1, duration: value, fill: "forwards" });
@@ -580,6 +604,10 @@
         }
     </script>
     <style id="achievement-style" type="text/css">
+        #achievement.subset #achievement-title {
+            color: var(--subset-color) !important;
+        }
+
         #achievement-title,
         #mastery-title {
             position: absolute;
@@ -720,7 +748,7 @@
         </div>
     </div>
 
-    <video id="achievement-video" onended="setPlayingOff()" onplay="setPlayingOn()" preload="auto"></video>
-    <video id="mastery-video" onended="setPlayingOff()" onplay="setPlayingOn()" preload="auto"></video>
+    <video id="achievement-video" onended="setPlayingOff()" onplay="setPlayingOn()" onloadedmetadata="scaleVideo(this, achievementScale)" preload="auto"></video>
+    <video id="mastery-video" onended="setPlayingOff()" onplay="setPlayingOn()" onloadedmetadata="scaleVideo(this, masteryScale)" preload="auto"></video>
 </body>
 </html>

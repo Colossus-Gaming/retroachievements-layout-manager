@@ -16,6 +16,11 @@ namespace Retro_Achievement_Tracker.Models
         public string BadgeUri { get; set; }
         public int DisplayOrder { get; set; }
         public DateTime? DateEarned { get; set; }
+        // Which achievement set this belongs to (issue #43). Core achievements keep SetType "core".
+        public int SetId { get; set; }
+        public string SetTitle { get; set; }
+        public string SetType { get; set; } = "core";
+        public bool IsSubset => SetType != "core";
 
         public int CompareTo(Achievement other)
         {

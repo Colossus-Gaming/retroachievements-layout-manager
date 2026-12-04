@@ -14,6 +14,7 @@
         public int TotalTruePoints { get; set; }
         public int Rank { get; set; }
         public string Motto { get; set; }
+        public string RichPresenceMsg { get; set; }
         public string UserPic { get; set; }
         public List<Achievement> Achievements { get; set; }
         
@@ -21,7 +22,7 @@
         {
             get
             {
-                return ((float)TotalTruePoints / TotalPoints).ToString("0.00");
+                return (TotalPoints == 0 ? 0f : (float)TotalTruePoints / TotalPoints).ToString("0.00");
             }
         }
         public bool Equals(UserSummary other)
