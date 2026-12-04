@@ -95,6 +95,17 @@ namespace Retro_Achievement_Tracker.Models
         {
             WriteLastFiveStreamLabels(achievements);
         }
+        // Every label write goes through here: a locked or missing file loses that label, not the alert, poll or set
+        // change that wrote it. Rich Presence writes its own label, as it retries a failed write.
+        internal static void Write(string path, string text)
+        {
+            try
+            {
+                File.WriteAllText(Directory.GetCurrentDirectory() + path, text);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
         // Not cleared by ClearAllStreamLabels: that runs on every game change, after the poll may already have written the new text.
         public void EnqueueRichPresence(string message)
         {
@@ -104,11 +115,11 @@ namespace Retro_Achievement_Tracker.Models
         {
             if (currentlyViewingAchievement != null)
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/title.txt", currentlyViewingAchievement.Title);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/description.txt", currentlyViewingAchievement.Description);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/points.txt", currentlyViewingAchievement.Points.ToString());
+                Write("/stream-labels/focus/title.txt", currentlyViewingAchievement.Title);
+                Write("/stream-labels/focus/description.txt", currentlyViewingAchievement.Description);
+                Write("/stream-labels/focus/points.txt", currentlyViewingAchievement.Points.ToString());
 
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/data.json", JsonConvert.SerializeObject(currentlyViewingAchievement));
+                Write("/stream-labels/focus/data.json", JsonConvert.SerializeObject(currentlyViewingAchievement));
             }
             else
             {
@@ -118,10 +129,10 @@ namespace Retro_Achievement_Tracker.Models
 
         private void ClearFocusStreamLabels()
         {
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/title.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/description.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/points.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/data.json", "{}");
+            Write("/stream-labels/focus/title.txt", string.Empty);
+            Write("/stream-labels/focus/description.txt", string.Empty);
+            Write("/stream-labels/focus/points.txt", string.Empty);
+            Write("/stream-labels/focus/data.json", "{}");
         }
 
         // Five slots, newest first. Slots past the list are emptied: a shorter list (another set, fewer unlocks)
@@ -136,17 +147,17 @@ namespace Retro_Achievement_Tracker.Models
             {
                 if (i < achievements.Count && achievements[i].DateEarned.HasValue)
                 {
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-title.txt", achievements[i].Title);
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-description.txt", achievements[i].Description);
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-points.txt", achievements[i].Points.ToString());
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-data.json", JsonConvert.SerializeObject(achievements[i]));
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-title.txt", achievements[i].Title);
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-description.txt", achievements[i].Description);
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-points.txt", achievements[i].Points.ToString());
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-data.json", JsonConvert.SerializeObject(achievements[i]));
                 }
                 else
                 {
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-title.txt", string.Empty);
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-description.txt", string.Empty);
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-points.txt", string.Empty);
-                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-data.json", "{}");
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-title.txt", string.Empty);
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-description.txt", string.Empty);
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-points.txt", string.Empty);
+                    Write("/stream-labels/last-five/last-" + (i + 1) + "-data.json", "{}");
                 }
             }
         }
@@ -155,36 +166,36 @@ namespace Retro_Achievement_Tracker.Models
         {
             if (userSummary != null)
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/rank.txt", userSummary.Rank == 0 ? "No Rank" : userSummary.Rank.ToString());
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/ratio.txt", userSummary.RetroRatio);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/points.txt", userSummary.TotalPoints.ToString());
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/true-points.txt", userSummary.TotalTruePoints.ToString());
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/data.json", JsonConvert.SerializeObject(userSummary));
+                Write("/stream-labels/user-info/rank.txt", userSummary.Rank == 0 ? "No Rank" : userSummary.Rank.ToString());
+                Write("/stream-labels/user-info/ratio.txt", userSummary.RetroRatio);
+                Write("/stream-labels/user-info/points.txt", userSummary.TotalPoints.ToString());
+                Write("/stream-labels/user-info/true-points.txt", userSummary.TotalTruePoints.ToString());
+                Write("/stream-labels/user-info/data.json", JsonConvert.SerializeObject(userSummary));
             }
         }
         private void WriteGameInfoStreamLabels(GameInfo gameInfo)
         {
             if (gameInfo != null)
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/title.txt", gameInfo.Title);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/console.txt", gameInfo.ConsoleName);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/developer.txt", gameInfo.Developer);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/publisher.txt", gameInfo.Publisher);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/genre.txt", gameInfo.Genre);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/released.txt", gameInfo.Released);
+                Write("/stream-labels/game-info/title.txt", gameInfo.Title);
+                Write("/stream-labels/game-info/console.txt", gameInfo.ConsoleName);
+                Write("/stream-labels/game-info/developer.txt", gameInfo.Developer);
+                Write("/stream-labels/game-info/publisher.txt", gameInfo.Publisher);
+                Write("/stream-labels/game-info/genre.txt", gameInfo.Genre);
+                Write("/stream-labels/game-info/released.txt", gameInfo.Released);
 
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/data.json", JsonConvert.SerializeObject(gameInfo));
+                Write("/stream-labels/game-info/data.json", JsonConvert.SerializeObject(gameInfo));
             }
         }
         private void WriteGameProgressStreamLabels(GameInfo gameInfo)
         {
             if (gameInfo != null)
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/ratio.txt", gameInfo.GameTruePointsPossible == 0 ? "0" : (Convert.ToDecimal(gameInfo.GameTruePointsPossible) / Convert.ToDecimal(gameInfo.GamePointsPossible)).ToString("0.00"));
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/points.txt", gameInfo.GamePointsPossible == 0 ? "0 / 0" : gameInfo.GamePointsEarned.ToString() + " / " + gameInfo.GamePointsPossible.ToString());
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/true-points.txt", gameInfo.GameTruePointsPossible == 0 ? "0 / 0" : gameInfo.GameTruePointsEarned.ToString() + " / " + gameInfo.GameTruePointsPossible.ToString());
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/achievements.txt", gameInfo.AchievementsEarned + " / " + (gameInfo.Achievements == null ? 0 : gameInfo.Achievements.Count));
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/completed.txt", (gameInfo.Achievements == null || gameInfo.Achievements.Count == 0 ? 0 :
+                Write("/stream-labels/game-info/ratio.txt", gameInfo.GameTruePointsPossible == 0 ? "0" : (Convert.ToDecimal(gameInfo.GameTruePointsPossible) / Convert.ToDecimal(gameInfo.GamePointsPossible)).ToString("0.00"));
+                Write("/stream-labels/game-info/points.txt", gameInfo.GamePointsPossible == 0 ? "0 / 0" : gameInfo.GamePointsEarned.ToString() + " / " + gameInfo.GamePointsPossible.ToString());
+                Write("/stream-labels/game-info/true-points.txt", gameInfo.GameTruePointsPossible == 0 ? "0 / 0" : gameInfo.GameTruePointsEarned.ToString() + " / " + gameInfo.GameTruePointsPossible.ToString());
+                Write("/stream-labels/game-info/achievements.txt", gameInfo.AchievementsEarned + " / " + (gameInfo.Achievements == null ? 0 : gameInfo.Achievements.Count));
+                Write("/stream-labels/game-info/completed.txt", (gameInfo.Achievements == null || gameInfo.Achievements.Count == 0 ? 0 :
                     (Convert.ToDecimal(gameInfo.Achievements.Count(achievement => achievement.DateEarned.HasValue), CultureInfo.CurrentCulture) / Convert.ToDecimal(gameInfo.Achievements == null ? 0 :
                     gameInfo.Achievements.Count, CultureInfo.CurrentCulture) * 100)).ToString("0.00") + " %");
             }
@@ -193,68 +204,68 @@ namespace Retro_Achievement_Tracker.Models
         {
             if (achievement != null)
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/title.txt", achievement.Title);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/description.txt", achievement.Description);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/points.txt", achievement.Points.ToString());
+                Write("/stream-labels/alerts/title.txt", achievement.Title);
+                Write("/stream-labels/alerts/description.txt", achievement.Description);
+                Write("/stream-labels/alerts/points.txt", achievement.Points.ToString());
 
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/data.json", JsonConvert.SerializeObject(achievement));
+                Write("/stream-labels/alerts/data.json", JsonConvert.SerializeObject(achievement));
             }
             else
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/data.json", "{}");
+                Write("/stream-labels/alerts/data.json", "{}");
             }
         }
         private void WriteAlertsStreamLabels(GameInfo gameInfo)
         {
             if (gameInfo != null)
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/data.json", JsonConvert.SerializeObject(gameInfo));
+                Write("/stream-labels/alerts/data.json", JsonConvert.SerializeObject(gameInfo));
             }
             else
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/data.json", "{}");
+                Write("/stream-labels/alerts/data.json", "{}");
             }
         }
         public void ClearAllStreamLabels()
         {
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/title.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/description.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/points.txt", string.Empty);
+            Write("/stream-labels/focus/title.txt", string.Empty);
+            Write("/stream-labels/focus/description.txt", string.Empty);
+            Write("/stream-labels/focus/points.txt", string.Empty);
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/data.json", "{}");
+            Write("/stream-labels/focus/data.json", "{}");
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/alerts/data.json", "{}");
+            Write("/stream-labels/alerts/data.json", "{}");
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/title.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/console.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/developer.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/publisher.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/genre.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/released.txt", string.Empty);
+            Write("/stream-labels/game-info/title.txt", string.Empty);
+            Write("/stream-labels/game-info/console.txt", string.Empty);
+            Write("/stream-labels/game-info/developer.txt", string.Empty);
+            Write("/stream-labels/game-info/publisher.txt", string.Empty);
+            Write("/stream-labels/game-info/genre.txt", string.Empty);
+            Write("/stream-labels/game-info/released.txt", string.Empty);
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/ratio.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/points.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/true-points.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/achievements.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/completed.txt", string.Empty);
+            Write("/stream-labels/game-info/ratio.txt", string.Empty);
+            Write("/stream-labels/game-info/points.txt", string.Empty);
+            Write("/stream-labels/game-info/true-points.txt", string.Empty);
+            Write("/stream-labels/game-info/achievements.txt", string.Empty);
+            Write("/stream-labels/game-info/completed.txt", string.Empty);
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/game-info/data.json", "{}");
+            Write("/stream-labels/game-info/data.json", "{}");
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/rank.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/awards.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/ratio.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/points.txt", string.Empty);
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/true-points.txt", string.Empty);
+            Write("/stream-labels/user-info/rank.txt", string.Empty);
+            Write("/stream-labels/user-info/awards.txt", string.Empty);
+            Write("/stream-labels/user-info/ratio.txt", string.Empty);
+            Write("/stream-labels/user-info/points.txt", string.Empty);
+            Write("/stream-labels/user-info/true-points.txt", string.Empty);
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/user-info/data.json", "{}");
+            Write("/stream-labels/user-info/data.json", "{}");
 
             for (int i = 0; i < 5; i++)
             {
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-title.txt", string.Empty);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-description.txt", string.Empty);
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-points.txt", string.Empty);
+                Write("/stream-labels/last-five/last-" + (i + 1) + "-title.txt", string.Empty);
+                Write("/stream-labels/last-five/last-" + (i + 1) + "-description.txt", string.Empty);
+                Write("/stream-labels/last-five/last-" + (i + 1) + "-points.txt", string.Empty);
 
-                File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-data.json", "{}");
+                Write("/stream-labels/last-five/last-" + (i + 1) + "-data.json", "{}");
             }
         }
     }

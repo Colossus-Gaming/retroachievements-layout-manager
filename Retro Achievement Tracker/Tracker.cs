@@ -106,14 +106,14 @@ namespace Retro_Achievement_Tracker
         {
             DateTime pollStartUtc = UtcNow();
 
+            List<GameInfo> previouslyPlayed = await api.GetRecentlyPlayedGames();
+            EnsureCurrent(api);
+
             if (User == null)
             {
                 Status?.Invoke(Constants.RETRO_ACHIEVEMENTS_LABEL_MSG_UPDATING_USER_INFO);
-                await RefreshUser(api);
+                await RefreshUser(api, previouslyPlayed.FirstOrDefault()?.Id ?? 0);
             }
-
-            List<GameInfo> previouslyPlayed = await api.GetRecentlyPlayedGames();
-            EnsureCurrent(api);
 
             if (previouslyPlayed.Count == 0)
                 return;
@@ -129,6 +129,8 @@ namespace Retro_Achievement_Tracker
             }
             else
             {
+                bool hadSets = Game.Sets != null;
+
                 // The window reaches back to the last good poll, so a backoff never loses an unlock. Past what RA
                 // will return (a day), re-load the game instead; the diff against OldUnlockedIds still alerts.
                 int minutes = (int)Math.Ceiling((pollStartUtc - LastPollUtc).TotalMinutes) + 1;
@@ -149,13 +151,19 @@ namespace Retro_Achievement_Tracker
                 {
                     await LoadSets(api, Game);
                     EnsureCurrent(api);
+                }
 
-                    if (Game.Sets != null)
-                    {
-                        // Unlocks that arrive with the sets happened earlier: show them, don't alert them.
-                        OldUnlockedIds?.UnionWith(AllAchievements.Where(x => x.IsSubset && x.DateEarned.HasValue).Select(x => x.Id));
-                        changed = refresh = true;
-                    }
+                // The sets came back (retry or reload) or were lost (a reload v2 failed).
+                if (hadSets != (Game.Sets != null))
+                {
+                    // Subset unlocks that arrive with the sets happened earlier, except this poll's: show them, don't alert them.
+                    HashSet<int> recentIds = new HashSet<int>((recent ?? new List<Achievement>()).Select(x => x.Id));
+                    OldUnlockedIds?.UnionWith(AllAchievements.Where(x => x.IsSubset && x.DateEarned.HasValue && !recentIds.Contains(x.Id)).Select(x => x.Id));
+
+                    // The unlock count now covers other sets: count from the known unlocks in view, so neither a new
+                    // unlock nor old ones read as a progress reset.
+                    MaxCheevoCount = AllAchievements.Count(x => x.DateEarned.HasValue && OldUnlockedIds?.Contains(x.Id) == true);
+                    changed = refresh = true;
                 }
             }
 
@@ -164,7 +172,7 @@ namespace Retro_Achievement_Tracker
                 Progress progress = Detect(sameGame);
                 progress.Refresh = refresh;
 
-                GameUpdated?.Invoke(progress);
+                Raise(() => GameUpdated?.Invoke(progress));
 
                 // Rank and points only move with unlocks.
                 if (progress.Unlocked.Count > 0)
@@ -172,7 +180,7 @@ namespace Retro_Achievement_Tracker
             }
 
             if (RankStale || (WantsRichPresence() && pollStartUtc - UserFetchedUtc >= TimeSpan.FromMinutes(1)))
-                await RefreshUser(api);
+                await RefreshUser(api, gameId);
 
             LastPollUtc = pollStartUtc;
         }
@@ -217,16 +225,33 @@ namespace Retro_Achievement_Tracker
                 throw new OperationCanceledException("Tracking restarted during the poll.");
         }
 
-        private async Task RefreshUser(RetroAchievementAPIClient api)
+        private async Task RefreshUser(RetroAchievementAPIClient api, long gameId)
         {
             UserSummary user = await api.GetUser();
             EnsureCurrent(api);
+
+            // v2's user has no last game: it is the one being played.
+            if (user.LastGameID == 0)
+                user.LastGameID = (int)gameId;
 
             User = user;
             UserFetchedUtc = UtcNow();
             RankStale = false;
 
-            UserUpdated?.Invoke();
+            Raise(UserUpdated);
+        }
+
+        // A window failing to show the news is not RA failing: it must not back polling off.
+        private static void Raise(Action handlers)
+        {
+            try
+            {
+                handlers?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
         }
 
         // Built aside and only then made the tracked game, so a poll dropped half-way leaves Game alone.

@@ -262,7 +262,7 @@ namespace Retro_Achievement_Tracker.Tests.Http
                 Assert.That(user.Rank, Is.EqualTo(ra.Rank));
                 Assert.That(user.Motto, Is.EqualTo(ra.Motto));
                 Assert.That(user.RichPresenceMsg, Is.EqualTo(ra.RichPresence));
-                Assert.That(user.UserPic, Is.Null, "v2 has no picture path");
+                Assert.That(user.UserPic, Is.EqualTo("/UserPic/" + FakeRa.UserName + ".png"), "v2 has no picture path: it is v1's");
             }
         }
 

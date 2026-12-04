@@ -45,6 +45,11 @@ namespace Retro_Achievement_Tracker.Controllers
                 CustomMasteryEnabled = false;
             }
 
+            if (CustomSubsetEnabled && !File.Exists(CustomSubsetFile))
+            {
+                CustomSubsetEnabled = false;
+            }
+
             NotificationRequests = new ConcurrentQueue<NotificationRequest>();
 
             NotificationsStopwatch = new Stopwatch();
@@ -85,6 +90,12 @@ namespace Retro_Achievement_Tracker.Controllers
                 if (CustomMasteryEnabled && !File.Exists(CustomMasteryFile))
                 {
                     CustomMasteryEnabled = false;
+                }
+
+                // The page can only play a custom file whose folder was mapped when it opened.
+                if (CustomSubsetEnabled && !File.Exists(CustomSubsetFile))
+                {
+                    CustomSubsetEnabled = false;
                 }
 
                 NotificationRequests = new ConcurrentQueue<NotificationRequest>();
@@ -149,7 +160,8 @@ namespace Retro_Achievement_Tracker.Controllers
 
         public void CheckForNotifications(object sender, EventArgs e)
         {
-            if (NotificationRequests.Count > 0 && !IsPlaying && !NotificationsStopwatch.IsRunning)
+            // Edit mode holds the queue (leaving it restarts the timer), whatever timer is still ticking.
+            if (NotificationRequests.Count > 0 && !IsPlaying && !NotificationsStopwatch.IsRunning && !IsEditingAchievement)
             {
                 NotificationTimer.Stop();
 
@@ -183,7 +195,7 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         private async void RunNotificationTask()
         {
-            NotificationsStopwatch = Stopwatch.StartNew();
+            Stopwatch watch = NotificationsStopwatch = Stopwatch.StartNew();
 
             AnimationInPlayed = false;
             AnimationOutPlayed = false;
@@ -209,25 +221,29 @@ namespace Retro_Achievement_Tracker.Controllers
             float lastProgress = -1;
             long lastProgressAt = 0;
 
-            while (NotificationsStopwatch.IsRunning)
+            // Closing and reopening the window starts a new queue (Show): this alert's loop ends with the old one.
+            while (watch == NotificationsStopwatch && watch.IsRunning)
             {
                 float progress = PlayingAchievement ? AchievementPlayingTime : MasteryPlayingTime;
 
                 if (progress != lastProgress)
                 {
                     lastProgress = progress;
-                    lastProgressAt = NotificationsStopwatch.ElapsedMilliseconds;
+                    lastProgressAt = watch.ElapsedMilliseconds;
                 }
-                else if (NotificationsStopwatch.ElapsedMilliseconds - lastProgressAt > 15000)
+                else if (watch.ElapsedMilliseconds - lastProgressAt > 15000)
                 {
+                    // Never slid in: skip it. Slid in: the out-slide below takes the card off screen.
+                    if (!AnimationInPlayed)
+                        AnimationOutPlayed = true;
+
                     AnimationInPlayed = true;
-                    AnimationOutPlayed = true;
                     IsPlaying = false;
                 }
 
                 if (AnimationOutPlayed && AnimationInPlayed && !IsPlaying)
                 {
-                    NotificationsStopwatch.Stop();
+                    watch.Stop();
 
                     if (!IsEditingAchievement)
                     {
@@ -235,7 +251,8 @@ namespace Retro_Achievement_Tracker.Controllers
 
                         await Task.Delay(500);
 
-                        StartNewTimer();
+                        if (watch == NotificationsStopwatch)
+                            StartNewTimer();
                     }
                 }
 
@@ -250,7 +267,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
                         await Task.Delay(achievementInSpeed);
                     }
-                    else if (!AnimationOutPlayed && AchievementPlayingTime > achievementOutTime)
+                    else if (!AnimationOutPlayed && (AchievementPlayingTime > achievementOutTime || (AnimationInPlayed && !IsPlaying)))
                     {
                         AnimationDirection outDirection = AchievementOutDirection;
 
@@ -271,7 +288,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
                         await Task.Delay(masteryInSpeed);
                     }
-                    else if (!AnimationOutPlayed && MasteryPlayingTime > masteryOutTime)
+                    else if (!AnimationOutPlayed && (MasteryPlayingTime > masteryOutTime || (AnimationInPlayed && !IsPlaying)))
                     {
                         AnimationDirection outDirection = MasteryOutDirection;
 
@@ -431,6 +448,7 @@ namespace Retro_Achievement_Tracker.Controllers
             {
                 AlertsWindow.DisableAchievementEdit();
                 IsEditingAchievement = false;
+                IsPlaying = false;
 
                 ResumeQueueAfterEdit();
             }

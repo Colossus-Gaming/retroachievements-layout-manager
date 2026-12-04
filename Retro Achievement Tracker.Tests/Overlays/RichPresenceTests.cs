@@ -51,12 +51,16 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
             Assert.That(UiThread.Invoke(() => C.WindowTransparent), Is.False);
         }
 
-        [Test]
-        public void SetRichPresence_WhileClosed_WritesTheStreamLabel()
+        [Test, Category("Overlay")]
+        public void SetRichPresence_AfterTheWindowClosed_LeavesTheStreamLabelEmpty()
         {
+            Open();
+            Overlay.Close<RichPresenceController>(() => C.IsOpen);
+
+            // A later user fetch (after an unlock) still passes the text on.
             UiThread.Invoke(() => C.SetRichPresence("Exploring World 1"));
 
-            Assert.That(Label, Is.EqualTo("Exploring World 1"));
+            Assert.That(Label, Is.Empty, "Rich Presence is only fetched while the window is open: closed, the label would go stale");
         }
 
         [Test]
@@ -68,10 +72,11 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
             Assert.That(Label, Is.EqualTo(string.Empty));
         }
 
-        [Test]
+        [Test, Category("Overlay")]
         public void SetRichPresence_LockedLabel_DoesNotThrow_AndTheNextPollRetries()
         {
             string message = "Boss fight " + Guid.NewGuid();
+            Open();
 
             using (new FileStream(LabelPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
             {
@@ -99,13 +104,14 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         // ---- Window ------------------------------------------------------------------------------------------------
 
         [Test, Category("Overlay")]
-        public void Window_ShowsTheMessageSetBeforeItOpened()
+        public void Window_ShowsTheMessageSetBeforeItOpened_AndWritesTheLabel()
         {
             UiThread.Invoke(() => C.SetRichPresence("Before opening"));
 
             Form window = Open();
 
             Assert.That(Overlay.Await(window, Js.Text("#message"), "Before opening"), Is.EqualTo("Before opening"));
+            Assert.That(Label, Is.EqualTo("Before opening"));
         }
 
         [Test, Category("Overlay")]

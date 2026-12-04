@@ -72,6 +72,7 @@ namespace Retro_Achievement_Tracker
             IsChanging = true;
             CurrentlyViewingIndex = -1;
 
+            UpgradeSettings();
             AutoUpdate();
             InitializeComponent();
             CreateAchievementSetSelector();
@@ -587,9 +588,11 @@ namespace Retro_Achievement_Tracker
 
             gameProgressCompletedLabel.Text = percentageCompleted + "% complete";
 
+            // Another set may be shown now: only a finished one keeps the mastery icon.
+            gameProgressMasteryPictureBox.Visible = percentageCompleted == 100;
+
             if (0 == percentageCompleted)
             {
-                gameProgressMasteryPictureBox.Hide();
 
                 gameProgressHaveEarnedLabel.Text = "You have not earned any achievements for this game.";
 
@@ -603,7 +606,6 @@ namespace Retro_Achievement_Tracker
             {
                 if (percentageCompleted == 100)
                 {
-                    gameProgressMasteryPictureBox.Show();
                     gameProgressCompletedLabel.Text = "Mastered";
                 }
 
@@ -628,7 +630,7 @@ namespace Retro_Achievement_Tracker
                 .FindAll(x => x.DateEarned.HasValue)
                 .ForEach(x => achievementUnlocks[x.Id] = x.DateEarned.Value);
 
-            File.WriteAllText(@Directory.GetCurrentDirectory() + "/game-progress/" + progressGame.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
+            StreamLabelController.Write("/game-progress/" + progressGame.Id + ".json", JsonConvert.SerializeObject(achievementUnlocks));
 
             RelatedMediaController.Instance.RABadgeIconURI = GameInfoAndProgress.BadgeUri;
             RelatedMediaController.Instance.RATitleScreenURI = GameInfoAndProgress.ImageTitle;
@@ -740,6 +742,11 @@ namespace Retro_Achievement_Tracker
 
                 // Manual search has no set data (v1 only): the searched game is tracked core-only.
                 GameInfo game = await api.GetGameInfoExtended(long.Parse(manualSearchTextBox.Text));
+
+                // Start was pressed while the search waited: the live session owns the tracker now.
+                if (Tracker.Api != api)
+                    return;
+
                 game.Achievements = game.Achievements ?? new List<Achievement>();
                 game.Achievements.ForEach(x =>
                 {
@@ -3681,16 +3688,28 @@ namespace Retro_Achievement_Tracker
                     break;
             }
         }
+        // First run of a new version: bring the last version's settings over, before anything reads them.
+        private static void UpgradeSettings()
+        {
+            if (!Settings.Default.UpdateSettings)
+                return;
+
+            Settings.Default.Upgrade();
+
+            // Two overlays shared these keys until game_stats_value_outline_size came: each keeps the shared value.
+            // (A fresh install copies defaults, which match.)
+            if (Settings.Default.GetPreviousVersion("game_stats_value_outline_size") == null)
+            {
+                Settings.Default.game_stats_value_outline_size = Settings.Default.stats_value_outline_size;
+                Settings.Default.stats_true_points_name = Settings.Default.stats_game_true_points_name;
+            }
+
+            Settings.Default.UpdateSettings = false;
+
+            Settings.Default.Save();
+        }
         private void LoadProperties()
         {
-            if (Settings.Default.UpdateSettings)
-            {
-                Settings.Default.Upgrade();
-
-                Settings.Default.UpdateSettings = false;
-
-                Settings.Default.Save();
-            }
 
             usernameTextBox.Text = Username;
             apiKeyTextBox.Text = WebAPIKey;

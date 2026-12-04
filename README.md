@@ -278,9 +278,9 @@ The tests never call RetroAchievements: `Support/FakeRa.cs` is a WireMock stand-
 - Unit and integration tests run in-process. Settings are kept in memory and files are written to a temp folder, so your own settings and stream labels are left alone.
 - `TestCategory=Overlay` tests open the real overlay windows (WebView2) on the desktop. They need internet access, because the overlay pages load jQuery from a CDN.
 - `TestCategory=EndToEnd` tests launch the built app and drive it with FlaUI. Leave the desktop alone while they run. Skip them with `--TestCaseFilter:"TestCategory!=EndToEnd"`.
-- `TestCategory=Obs` runs only when asked for by name (`--TestCaseFilter:"TestCategory=Obs"`). It captures the Game Info window in OBS and checks that Transparent shows the scene behind it. Point it at OBS's websocket with `RAT_OBS_URL` (e.g. `ws://127.0.0.1:4455`) and `RAT_OBS_PASSWORD`. It puts a temporary scene on air for a few seconds, so it skips an OBS that is streaming or recording, and switches back afterwards. It saves its screenshots to `RAT_OBS_OUT`.
+- `TestCategory=Obs` runs only when asked for by name (`--TestCaseFilter:"TestCategory=Obs"`). It captures the Game Info window in OBS and checks that Transparent shows the scene behind it. Point it at OBS's websocket with `RAT_OBS_URL` (e.g. `ws://127.0.0.1:4455`) and `RAT_OBS_PASSWORD`. It puts a temporary scene on air for a few seconds, so it skips an OBS that is streaming, recording or running its virtual camera, and switches back afterwards. It also skips when another tracker has a Game Info window open. It saves its screenshots to `RAT_OBS_OUT`.
 
 The end-to-end tests use two environment variables that also work when running the app by hand:
 
-- `RAT_TEST_SERVER` sends every RetroAchievements, media and update request to another server.
+- `RAT_TEST_SERVER` sends every RetroAchievements, media and update request to a server on this machine (`localhost` or `127.0.0.1` only; anything else is ignored).
 - `RAT_POLL_SECONDS` changes the 30 second poll interval.

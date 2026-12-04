@@ -3,8 +3,14 @@
     public class Constants
     {
         // The end-to-end tests run the app against a mock server: when RAT_TEST_SERVER is set, every RA, media and
-        // update request goes there instead.
-        private static readonly string TEST_SERVER = System.Environment.GetEnvironmentVariable("RAT_TEST_SERVER");
+        // update request goes there instead. Only a server on this machine: a stray value must not send the API key
+        // or the update check anywhere else.
+        private static readonly string TEST_SERVER = LoopbackOnly(System.Environment.GetEnvironmentVariable("RAT_TEST_SERVER"));
+
+        private static string LoopbackOnly(string url)
+        {
+            return System.Uri.TryCreate(url, System.UriKind.Absolute, out System.Uri uri) && uri.IsLoopback ? url : null;
+        }
 
         public static readonly string GITHUB_AUTO_UPDATE_URL = TEST_SERVER != null ? TEST_SERVER + "/update.xml" : "https://github.com/Colossus-Gaming/retroachievements-layout-manager/releases/download/release-management/ra-layout-manager-release.xml";
         public static readonly string RETRO_ACHIEVEMENTS_URL = TEST_SERVER ?? "https://retroachievements.org";

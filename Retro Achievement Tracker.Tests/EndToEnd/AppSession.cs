@@ -30,6 +30,8 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
 
         private readonly bool settingsRootExisted;
         private readonly HashSet<string> settingsBefore;
+        // What the app wrote to its console: every exception it catches and carries on from.
+        private readonly System.Text.StringBuilder console = new System.Text.StringBuilder();
 
         private AppSession(FakeRa ra)
         {
@@ -48,7 +50,10 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             start.EnvironmentVariables["RAT_TEST_SERVER"] = ra.Url;
             start.EnvironmentVariables["RAT_POLL_SECONDS"] = "2";
             start.EnvironmentVariables["WEBVIEW2_USER_DATA_FOLDER"] = Path.Combine(WorkDir, "webview2");
+            start.RedirectStandardOutput = true;
             Process = Process.Start(start);
+            Process.OutputDataReceived += (sender, e) => { lock (console) console.AppendLine(e.Data); };
+            Process.BeginOutputReadLine();
         }
 
         // Starting takes several seconds (the update check, every overlay window and its WebView2) and much longer on
@@ -299,6 +304,11 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             // WebView2's own processes outlive the app by a moment and hold the profile open.
             DeleteWithRetry(WorkDir);
             TestContext.Progress.WriteLine("App closed and cleaned up in " + watch.ElapsedMilliseconds + " ms.");
+            lock (console)
+            {
+                if (console.ToString().Trim().Length > 0)
+                    TestContext.Out.WriteLine("App console:" + Environment.NewLine + console);
+            }
         }
 
         // A run that crashed leaves its settings behind, and saved credentials would skip the app's first-run state.

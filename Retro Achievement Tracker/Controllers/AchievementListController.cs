@@ -24,6 +24,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
         private List<Achievement> CurrentUnlockedAchievements;
         private List<Achievement> CurrentLockedAchievements;
+        private int NewListCount;
 
         private AchievementListController()
         {
@@ -118,6 +119,9 @@ namespace Retro_Achievement_Tracker.Controllers
                     ToClearList.RemoveAt(ToClearList.IndexOf(achievement));
                 }
 
+                // Switching sets quickly starts another list while this one waits: only the newest one fills in.
+                int generation = ++NewListCount;
+
                 if (IsOpen)
                 {
                     AchievementListWindow.StopScrolling();
@@ -127,6 +131,9 @@ namespace Retro_Achievement_Tracker.Controllers
                     AchievementListWindow.ClearAchievements(idsToTimeouts);
 
                     await Task.Delay(timeoutValue + 800);
+
+                    if (generation != NewListCount)
+                        return;
 
                     AchievementListWindow.WipeOldAchievements();
                 }

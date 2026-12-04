@@ -114,7 +114,7 @@ namespace Retro_Achievement_Tracker
                 .ToList();
         }
         // Points, rank, motto and Rich Presence. v2 answers in about 0.3 s where v1's API_GetUserSummary takes over
-        // 10, so v1 is only the fallback for when v2 refuses.
+        // 10, so v1 is only the fallback for when v2 refuses or can't be reached.
         public async Task<UserSummary> GetUser()
         {
             JToken user;
@@ -122,7 +122,7 @@ namespace Retro_Achievement_Tracker
             {
                 user = (await GetV2("users/" + Uri.EscapeDataString(UserName))).SelectToken("data.attributes");
             }
-            catch (RAApiException e) when (e.StatusCode != 429)
+            catch (Exception e) when (!(e is RAApiException api && api.StatusCode == 429))
             {
                 // Not on a 429: the caller has to wait out v2's Retry-After rather than spend v1 calls meanwhile.
                 return await GetUserSummary();
@@ -136,6 +136,8 @@ namespace Retro_Achievement_Tracker
             return new UserSummary
             {
                 UserName = (string)user["displayName"] ?? UserName,
+                // v1's path, which RA serves every avatar from.
+                UserPic = "/UserPic/" + ((string)user["displayName"] ?? UserName) + ".png",
                 Motto = (string)user["motto"],
                 RichPresenceMsg = (string)user["richPresence"],
                 TotalPoints = (int?)user["pointsHardcore"] ?? 0,

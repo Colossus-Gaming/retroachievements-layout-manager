@@ -344,6 +344,60 @@ namespace Retro_Achievement_Tracker.Tests.Tracking
         }
 
         [Test]
+        public async Task V2DownAtLoad_SetsBackWithAReload_AlertOnlyTheNewUnlock()
+        {
+            smw.Subsets[0].Achievements.ForEach(x => ra.Unlock(x, atUtc: DateTime.UtcNow.AddDays(-1)));
+            ra.Fail("/v2/games", 503);
+            await Poll();
+            Assert.That(tracker.Game.Sets, Is.Null);
+
+            // Unknown to the core-only game, so it reloads the game, sets and all, before the 5-minute retry.
+            ra.Heal();
+            ra.Unlock(smw.Subsets[1].Achievements[0]);
+            await Poll(1);
+
+            Assert.That(tracker.Game.Sets, Has.Count.EqualTo(3));
+            Assert.That(Last.Refresh, Is.True);
+            Assert.That(Last.Alerts.Select(x => x.Id), Is.EqualTo(new[] { smw.Subsets[1].Achievements[0].Id }), "the Bonus Stars unlocks happened earlier");
+            Assert.That(Last.Mastered, Is.Empty, "Bonus Stars was finished before");
+        }
+
+        [Test]
+        public async Task ReloadLosingTheSets_StillAlertsNewUnlocks_AndNotTheSubsetsWhenTheyReturn()
+        {
+            ra.Unlock(smw.Subsets[0].Achievements[0], atUtc: DateTime.UtcNow.AddDays(-1));
+            ra.Unlock(smw.Subsets[1].Achievements[0], atUtc: DateTime.UtcNow.AddDays(-1));
+            await Poll();
+
+            ra.Fail("/v2/games", 503);
+            FakeAchievement added = ra.Publish(smw);
+            ra.Unlock(added);
+            await Poll();
+
+            Assert.That(tracker.Game.Sets, Is.Null, "precondition: the reload lost the sets");
+            Assert.That(Last.Alerts.Select(x => x.Id), Is.EqualTo(new[] { added.Id }), "fewer unlocks in view is not a progress reset");
+
+            ra.Heal();
+            await Poll(5);
+
+            Assert.That(tracker.Game.Sets, Has.Count.EqualTo(3));
+            Assert.That(Last.Alerts, Is.Empty, "the subset unlocks were seen before the sets were lost");
+        }
+
+        [Test]
+        public async Task AWindowFailingToShowTheNews_IsNotAnRaError()
+        {
+            tracker.UserUpdated += () => throw new System.IO.IOException("label file locked");
+            tracker.GameUpdated += x => throw new System.IO.IOException("label file locked");
+
+            Assert.That(await Poll(), Is.True);
+
+            Assert.That(tracker.PollError, Is.Null);
+            Assert.That(tracker.NextPollSeconds, Is.EqualTo(Constants.POLL_SECONDS));
+            Assert.That(tracker.Game.Id, Is.EqualTo(228));
+        }
+
+        [Test]
         public async Task ApiErrors_BackOffExponentially_UpTo5Minutes_ThenRecover()
         {
             await Poll();
@@ -477,6 +531,29 @@ namespace Retro_Achievement_Tracker.Tests.Tracking
             Assert.That(tracker.User.UserName, Is.EqualTo(FakeRa.UserName));
             Assert.That(tracker.User.TotalPoints, Is.EqualTo(ra.Points));
             Assert.That(tracker.User.Rank, Is.EqualTo(ra.Rank));
+        }
+
+        [Test]
+        public async Task UserFromV2Unreadable_FallsBackToV1Summary()
+        {
+            // Not an RA error: a proxy or captive portal answering for api.retroachievements.org.
+            ra.Fail("/v2/users/" + FakeRa.UserName, 200, times: 1, body: "<html>Sign in to the network</html>");
+
+            await Poll();
+
+            Assert.That(tracker.PollError, Is.Null);
+            Assert.That(ra.CallsTo("API_GetUserSummary"), Is.EqualTo(1));
+            Assert.That(tracker.User.TotalPoints, Is.EqualTo(ra.Points));
+        }
+
+        [Test]
+        public async Task UserFromV2_HasTheGameBeingPlayed_AndItsPicturePath()
+        {
+            await Poll();
+
+            Assert.That(ra.CallsTo("API_GetUserSummary"), Is.Zero, "precondition: the user came from v2");
+            Assert.That(tracker.User.LastGameID, Is.EqualTo(228));
+            Assert.That(tracker.User.UserPic, Is.EqualTo("/UserPic/" + FakeRa.UserName + ".png"));
         }
 
         [Test]

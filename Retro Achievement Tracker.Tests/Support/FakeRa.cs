@@ -86,6 +86,7 @@ namespace Retro_Achievement_Tracker.Tests.Support
             public string Path;
             public int Status;
             public int? RetryAfter;
+            public string Body;
             public int Remaining;
             public ManualResetEventSlim Gate;
         }
@@ -187,12 +188,12 @@ namespace Retro_Achievement_Tracker.Tests.Support
             }
         }
 
-        // The next `times` requests whose path contains `path` fail with `status`.
-        public void Fail(string path, int status, int times = int.MaxValue, int? retryAfterSeconds = null)
+        // The next `times` requests whose path contains `path` fail with `status` (and `body`, if given).
+        public void Fail(string path, int status, int times = int.MaxValue, int? retryAfterSeconds = null, string body = null)
         {
             lock (state)
             {
-                faults.Add(new Fault { Path = path, Status = status, Remaining = times, RetryAfter = retryAfterSeconds });
+                faults.Add(new Fault { Path = path, Status = status, Remaining = times, RetryAfter = retryAfterSeconds, Body = body });
             }
         }
 
@@ -250,7 +251,7 @@ namespace Retro_Achievement_Tracker.Tests.Support
                     }
                     else if (fault != null)
                     {
-                        ResponseMessage failed = Text(fault.Status, "{\"message\":\"fake failure\"}", "application/json");
+                        ResponseMessage failed = Text(fault.Status, fault.Body ?? "{\"message\":\"fake failure\"}", "application/json");
                         if (fault.RetryAfter != null)
                             failed.AddHeader("Retry-After", fault.RetryAfter.Value.ToString(CultureInfo.InvariantCulture));
                         return failed;

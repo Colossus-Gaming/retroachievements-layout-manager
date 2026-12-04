@@ -81,7 +81,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             Thread.Sleep(3000);
             Assert.That(ra.Calls.Count, Is.EqualTo(calls), "no retry within the normal poll interval");
             Assert.That(app.Process.HasExited, Is.False);
-            Assert.That(ra.Calls, Has.Some.Matches<string>(x => x.Contains("API_GetUserSummary") && x.Contains("y=wrong-key")), "v2 refused, so v1 was tried");
+            Assert.That(ra.Calls, Has.Some.Matches<string>(x => x.Contains("y=wrong-key")), "RA refused the key that was typed in");
 
             app.Click("stopButton");
             AppSession.Until(() => app.IsEnabled("startButton"), x => x, "Start to be enabled");
@@ -113,7 +113,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             Assert.That(app.TextUntil("userInfoUsernameLabel", x => x.Length > 0), Is.EqualTo(FakeRa.UserName));
             Assert.That(app.Text("userInfoPointsLabel"), Is.EqualTo("Hardcore Points: " + ra.Points + " points"));
             Assert.That(app.Text("userInfoRankLabel"), Is.EqualTo("Site Rank: " + ra.Rank));
-            Assert.That(app.ReadFile("stream-labels/rich-presence.txt"), Is.EqualTo(ra.RichPresence));
+            Assert.That(app.ReadFile("stream-labels/rich-presence.txt"), Is.Empty, "only fetched, so only written, while its window is open");
 
             // Everything came from the fake: the update check, the user (v2) and the game with every set.
             Assert.That(updateChecks, Is.EqualTo(1));
@@ -226,6 +226,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             app.SelectTab("User Info");
             app.Click("richPresenceOpenWindowButton");
             Assert.That(app.WaitForWindow("RichPresenceWindow").Name, Is.EqualTo("RA Tracker - Rich Presence"));
+            Assert.That((Func<string>)(() => app.ReadFile("stream-labels/rich-presence.txt")), Is.EqualTo(ra.RichPresence).After(10).Seconds.PollEvery(200).MilliSeconds);
             ToggleTransparentTwice("richPresenceBackgroundTransparentCheckBox", "RichPresenceWindow");
         }
 
