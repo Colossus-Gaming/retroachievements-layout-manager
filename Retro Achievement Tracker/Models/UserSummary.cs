@@ -22,7 +22,7 @@
         {
             get
             {
-                return ((float)TotalTruePoints / TotalPoints).ToString("0.00");
+                return (TotalPoints == 0 ? 0f : (float)TotalTruePoints / TotalPoints).ToString("0.00");
             }
         }
         public bool Equals(UserSummary other)

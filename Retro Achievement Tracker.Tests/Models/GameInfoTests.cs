@@ -70,7 +70,6 @@ namespace Retro_Achievement_Tracker.Tests.Models
         }
 
         [Test]
-        [Ignore("App bug: a game with no achievements gives PercentComplete \"NaN\" (0/0f); MainWindow.cs:579 casts float.Parse of it to int.MinValue")]
         public void PercentComplete_WithNoAchievements_IsZero()
         {
             Assert.That(Game().PercentComplete, Is.EqualTo("0.00"));

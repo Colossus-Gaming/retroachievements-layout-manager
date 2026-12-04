@@ -21,7 +21,6 @@ namespace Retro_Achievement_Tracker.Tests.Models
         }
 
         [Test]
-        [Ignore("App bug: a user with 0 points gets RetroRatio \"NaN\" (0/0f), written to stream-labels/user-info/ratio.txt and the user-info label")]
         public void RetroRatio_WithNoPoints_IsZero()
         {
             Assert.That(new UserSummary().RetroRatio, Is.EqualTo("0.00"));

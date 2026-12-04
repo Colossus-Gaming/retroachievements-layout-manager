@@ -66,8 +66,8 @@ namespace Retro_Achievement_Tracker.Tests.Http
 
         private int OddCallsTo(string pathFragment) => odd.LogEntries.Count(x => x.RequestMessage.Path.Contains(pathFragment));
 
-        // AsyncTestDelegate vs Func<Task> is ambiguous for a lambda in C# 7.3.
-        private static RAApiException Throws(Func<Task> call) => Assert.ThrowsAsync<RAApiException>(new AsyncTestDelegate(call));
+        // Callers pass lambdas here: Assert.ThrowsAsync itself would find them ambiguous in C# 7.3.
+        private static RAApiException Throws(Func<Task> call) => Assert.ThrowsAsync<RAApiException>(call);
 
         private const string V1User = "{'LastActivity': {'User': 'TestUser'}, 'TotalPoints': 7, 'TotalTruePoints': 9, 'Rank': 3, 'LastGameID': 228, 'UserPic': '/UserPic/TestUser.png'}";
 

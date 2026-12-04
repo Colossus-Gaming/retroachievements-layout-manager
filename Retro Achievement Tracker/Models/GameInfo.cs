@@ -260,7 +260,7 @@ namespace Retro_Achievement_Tracker.Models
         {
             get
             {
-                return (AchievementsEarned / (float)AchievementsPossible * 100f).ToString("0.00");
+                return (AchievementsPossible == 0 ? 0f : AchievementsEarned / (float)AchievementsPossible * 100f).ToString("0.00");
             }
         }
         public DateTime? LastPlayed { get; set; }
