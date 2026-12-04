@@ -90,6 +90,7 @@ namespace Retro_Achievement_Tracker
         {
             achievementSetComboBox = new ComboBox
             {
+                Name = "achievementSetComboBox",
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(32, 32, 32),

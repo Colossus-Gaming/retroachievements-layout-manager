@@ -21,13 +21,16 @@ namespace Retro_Achievement_Tracker
 
             // Like the Achievement tab, Play is only there while the style is on: off, subset unlocks use the core style.
             Button play = CopyButton(alertsPlayAchievementButton, "Play");
+            play.Name = "alertsPlaySubsetButton";
             play.Click += (s, e) => PlaySubsetAlert();
             play.Enabled = alerts.SubsetAlertEnabled;
 
             CheckBox enable = CopyCheckBox(alertsAchievementEnableCheckbox, "Enable", alerts.SubsetAlertEnabled);
+            enable.Name = "alertsSubsetEnableCheckbox";
             enable.CheckedChanged += (s, e) => play.Enabled = alerts.SubsetAlertEnabled = enable.Checked;
 
             CheckBox custom = CopyCheckBox(alertsCustomAchievementEnableCheckbox, "Custom", alerts.CustomSubsetEnabled);
+            custom.Name = "alertsCustomSubsetEnableCheckbox";
             custom.CheckedChanged += (s, e) =>
             {
                 if (custom.Checked && !File.Exists(alerts.CustomSubsetFile))
@@ -42,7 +45,7 @@ namespace Retro_Achievement_Tracker
             body.Controls.Add(new Label { Bounds = label130.Bounds, Font = label130.Font, ForeColor = label130.ForeColor, Text = "Subset" });
             body.Controls.Add(new PictureBox { Bounds = pictureBox13.Bounds, BackColor = pictureBox13.BackColor });
 
-            PictureBox color = new PictureBox { BorderStyle = BorderStyle.Fixed3D, Cursor = Cursors.Hand, BackColor = ColorTranslator.FromHtml(alerts.SubsetTitleColor) };
+            PictureBox color = new PictureBox { Name = "alertsSubsetTitleColorPictureBox", BorderStyle = BorderStyle.Fixed3D, Cursor = Cursors.Hand, BackColor = ColorTranslator.FromHtml(alerts.SubsetTitleColor) };
             color.Click += (s, e) =>
             {
                 if (colorDialog1.ShowDialog() == DialogResult.OK)
@@ -68,6 +71,7 @@ namespace Retro_Achievement_Tracker
             body.Controls.Add(CopyRow(panel85, "Animate Out Direction", Direction(alerts.SubsetAnimationOut, v => alerts.SubsetAnimationOut = v)));
 
             Button file = CopyButton(alertsSelectCustomAchievementFileButton, "File");
+            file.Name = "alertsSelectCustomSubsetFileButton";
             file.Click += (s, e) => SelectCustomSubsetFile();
             body.Controls.Add(file);
 
