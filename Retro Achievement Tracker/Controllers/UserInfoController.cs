@@ -423,10 +423,10 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public string TruePointsName
         {
-            get => Settings.Default.stats_game_true_points_name;
+            get => Settings.Default.stats_true_points_name;
             set
             {
-                Settings.Default.stats_game_true_points_name = value;
+                Settings.Default.stats_true_points_name = value;
                 Settings.Default.Save();
 
                 UpdateUserInfo();

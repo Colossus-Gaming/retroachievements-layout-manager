@@ -1282,13 +1282,18 @@ namespace Retro_Achievement_Tracker.Controllers
         }
         public AnimationDirection SubsetAnimationIn
         {
-            get => Enum.TryParse(Settings.Default.alerts_subset_in_animation, out AnimationDirection value) ? value : AnimationDirection.STATIC;
+            get => ParseDirection(Settings.Default.alerts_subset_in_animation, AnimationDirection.STATIC);
             set { Settings.Default.alerts_subset_in_animation = value.ToString(); Settings.Default.Save(); }
         }
         public AnimationDirection SubsetAnimationOut
         {
-            get => Enum.TryParse(Settings.Default.alerts_subset_out_animation, out AnimationDirection value) ? value : AnimationDirection.UP;
+            get => ParseDirection(Settings.Default.alerts_subset_out_animation, AnimationDirection.UP);
             set { Settings.Default.alerts_subset_out_animation = value.ToString(); Settings.Default.Save(); }
+        }
+        // Enum.TryParse also takes any number ("9"): only a named direction counts.
+        private static AnimationDirection ParseDirection(string stored, AnimationDirection fallback)
+        {
+            return Enum.TryParse(stored, out AnimationDirection value) && Enum.IsDefined(typeof(AnimationDirection), value) ? value : fallback;
         }
     }
 }

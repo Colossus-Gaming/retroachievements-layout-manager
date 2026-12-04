@@ -121,20 +121,25 @@ namespace Retro_Achievement_Tracker
         {
             webView21.ExecuteScriptAsync("disableBorder();");
         }
+        // SetFocus waits between steps; the window may have closed by then (closing it mid-change used to throw).
+        private Task RunScript(string script)
+        {
+            return IsDisposed || webView21.CoreWebView2 == null ? Task.CompletedTask : webView21.ExecuteScriptAsync(script);
+        }
         public async void SetFocus(Achievement achievement)
         {
             if (achievement != null)
             {
-                await webView21.ExecuteScriptAsync("fadeOutFocus();");
+                await RunScript("fadeOutFocus();");
 
                 await Task.Delay(200);
 
-                await webView21.ExecuteScriptAsync($"addAchievement({JsonConvert.SerializeObject(achievement)});");
+                await RunScript($"addAchievement({JsonConvert.SerializeObject(achievement)});");
 
                 await Task.Delay(200);
 
-                await webView21.ExecuteScriptAsync("fadeInFocus();");
-                await webView21.ExecuteScriptAsync("fadeInAchievementDescription();");
+                await RunScript("fadeInFocus();");
+                await RunScript("fadeInAchievementDescription();");
             }
             else
             {
@@ -143,16 +148,16 @@ namespace Retro_Achievement_Tracker
         }
         public async void SetFocus(GameInfo gameInfo)
         {
-            await webView21.ExecuteScriptAsync("fadeOutFocus();");
+            await RunScript("fadeOutFocus();");
 
             await Task.Delay(200);
 
-            await webView21.ExecuteScriptAsync($"addGameInfo({JsonConvert.SerializeObject(gameInfo)});");
+            await RunScript($"addGameInfo({JsonConvert.SerializeObject(gameInfo)});");
 
             await Task.Delay(200);
 
-            await webView21.ExecuteScriptAsync("fadeInFocus();");
-            await webView21.ExecuteScriptAsync("fadeInMasteryDescription();");
+            await RunScript("fadeInFocus();");
+            await RunScript("fadeInMasteryDescription();");
         }
         public void HideFocus()
         {

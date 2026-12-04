@@ -245,7 +245,6 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         }
 
         [Test, Category("Overlay")]
-        [Ignore("App bug: FocusWindow.SetFocus (async void) awaits ExecuteScriptAsync after Task.Delay; closing the window mid-sequence throws InvalidOperationException on the UI thread (FocusWindow.cs:132)")]
         public void ClosingTheWindow_DuringAFocusChange_DoesNotThrowOnTheUiThread()
         {
             UiThread.Invoke(() => C.SetFocus(A(61)));

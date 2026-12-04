@@ -81,7 +81,6 @@ namespace Retro_Achievement_Tracker.Tests.StreamLabels
         }
 
         [Test]
-        [Ignore("App bug: UserSummary.RetroRatio divides by TotalPoints unguarded, so a user with 0 points gets \"NaN\" in ratio.txt")]
         public void UserInfo_NoPointsYet_RatioIsZero()
         {
             Labels.EnqueueUserInfo(new UserSummary { Rank = 0, TotalPoints = 0, TotalTruePoints = 0 });
@@ -245,7 +244,6 @@ namespace Retro_Achievement_Tracker.Tests.StreamLabels
         // Switching the achievement set in the main window sends that set's unlocks, which can be fewer than before.
         [TestCase(2)]
         [TestCase(0)]
-        [Ignore("App bug: WriteLastFiveStreamLabels only writes min(5, count) slots, so after a shorter list (e.g. switching to a set with fewer unlocks) the slots past it keep the previous list's achievements")]
         public void LastFive_ShorterListThanBefore_BlanksTheSlotsPastIt(int count)
         {
             DateTime now = DateTime.Now;

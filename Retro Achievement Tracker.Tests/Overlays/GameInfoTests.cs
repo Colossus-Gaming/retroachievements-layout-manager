@@ -128,7 +128,6 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         }
 
         [Test, Category("Overlay")]
-        [Ignore("App bug: GameInfoWindow.Set*Value pastes the value into setXValue(\"{0}\") unescaped; a quote breaks the script and the field stays empty")]
         public void Value_WithQuotesAndBackslash_IsShownAsIs()
         {
             // Homebrew and hack titles carry quotes; developer credits carry anything.

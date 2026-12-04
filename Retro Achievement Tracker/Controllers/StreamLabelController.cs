@@ -124,31 +124,29 @@ namespace Retro_Achievement_Tracker.Models
             File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/focus/data.json", "{}");
         }
 
+        // Five slots, newest first. Slots past the list are emptied: a shorter list (another set, fewer unlocks)
+        // must not leave the previous list's achievements behind.
         private void WriteLastFiveStreamLabels(List<Achievement> achievements)
         {
-            if (achievements != null && achievements.Count > 0)
+            achievements = achievements ?? new List<Achievement>();
+            achievements.Sort();
+            achievements.Reverse();
+
+            for (int i = 0; i < 5; i++)
             {
-                int max = Math.Min(5, achievements.Count);
-
-                achievements.Sort();
-                achievements.Reverse();
-
-                for (int i = 0; i < max; i++)
+                if (i < achievements.Count && achievements[i].DateEarned.HasValue)
                 {
-                    if (achievements[i].DateEarned.HasValue)
-                    {
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-title.txt", achievements[i].Title);
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-description.txt", achievements[i].Description);
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-points.txt", achievements[i].Points.ToString());
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-data.json", JsonConvert.SerializeObject(achievements[i]));
-                    }
-                    else
-                    {
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-title.txt", string.Empty);
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-description.txt", string.Empty);
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-points.txt", string.Empty);
-                        File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-data.json", "{}");
-                    }
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-title.txt", achievements[i].Title);
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-description.txt", achievements[i].Description);
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-points.txt", achievements[i].Points.ToString());
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-data.json", JsonConvert.SerializeObject(achievements[i]));
+                }
+                else
+                {
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-title.txt", string.Empty);
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-description.txt", string.Empty);
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-points.txt", string.Empty);
+                    File.WriteAllText(@Directory.GetCurrentDirectory() + "/stream-labels/last-five/last-" + (i + 1) + "-data.json", "{}");
                 }
             }
         }

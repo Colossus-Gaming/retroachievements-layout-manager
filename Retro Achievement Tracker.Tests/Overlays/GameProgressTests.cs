@@ -100,7 +100,7 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
             Form window = Open();
 
             AssertValues(window, "1 / 4", "5 / 26", "10 / 46", "1.77");
-            Assert.That(Overlay.Await(window, Js.Text("#completed-value"), "25.00 %"), Is.EqualTo("25.00 %"));
+            Assert.That(Overlay.Await(window, Js.Text("#completed-value"), "25.00%"), Is.EqualTo("25.00%"));
             string[] names = UiThread.Invoke(() => new[] { C.AchievementsName, C.PointsName, C.TruePointsName, C.RatioName, C.CompletedName });
             string[] ids = { "game-achievements", "game-points", "game-true-points", "game-ratio", "completed" };
             for (int i = 0; i < ids.Length; i++)
@@ -121,7 +121,6 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         }
 
         [Test, Category("Overlay")]
-        [Ignore("App bug: GameProgressController.SetCompleted shows \"50.00%\" while UpdateGameProgress (window opening) shows \"50.00 %\"")]
         public void CompletedValue_LooksTheSame_WhetherTheWindowOpensBeforeOrAfterTheUnlock()
         {
             UiThread.Invoke(() => MainWindowPush.GameProgress(Game(2)));

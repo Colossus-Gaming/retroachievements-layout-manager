@@ -2488,6 +2488,18 @@ namespace Retro_Achievement_Tracker.Properties {
                 this["game_stats_name_outline_size"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public int game_stats_value_outline_size {
+            get {
+                return ((int)(this["game_stats_value_outline_size"]));
+            }
+            set {
+                this["game_stats_value_outline_size"] = value;
+            }
+        }
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]

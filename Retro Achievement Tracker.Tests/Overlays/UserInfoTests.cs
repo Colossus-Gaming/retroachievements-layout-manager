@@ -72,7 +72,6 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
 
         // MainWindow has a "True Points" label box for each overlay (userInfoTruePointsTextBox, gameProgressTruePointsTextBox).
         [Test]
-        [Ignore("App bug: UserInfoController.TruePointsName reads and writes stats_game_true_points_name, Game Progress's setting (stats_true_points_name is unused)")]
         public void TruePointsLabel_IsIndependentOfGameProgress()
         {
             UiThread.Invoke(() =>
@@ -86,7 +85,6 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
 
         // MainWindow has a value outline size box for each overlay (userInfo..., gameProgressValuesFontOutlineNumericUpDown).
         [Test]
-        [Ignore("App bug: GameProgressController.ValueOutlineSize reads and writes stats_value_outline_size, User Info's setting")]
         public void ValueOutlineSize_IsIndependentOfGameProgress()
         {
             UiThread.Invoke(() =>

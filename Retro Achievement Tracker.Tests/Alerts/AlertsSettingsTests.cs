@@ -175,7 +175,6 @@ namespace Retro_Achievement_Tracker.Tests.Alerts
         }
 
         [Test]
-        [Ignore("App bug: SubsetAnimationIn/Out parse with Enum.TryParse, which accepts any number, so \"9\" in user.config gives an undefined AnimationDirection (the core/mastery getters give STATIC)")]
         public void SubsetDirections_Number_IsTheDefault([Values(4, 5)] int i)
         {
             Settings.Default[DirectionSettings[i]] = "9";

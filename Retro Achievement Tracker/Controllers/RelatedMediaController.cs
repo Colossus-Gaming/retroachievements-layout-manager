@@ -119,7 +119,8 @@ namespace Retro_Achievement_Tracker.Controllers
                 {
                     RelatedMediaWindow.HideImage();
 
-                    if (imageUri.Contains(".png") || imageUri.Contains(".jpg") || imageUri.Contains(".jpeg"))
+                    // RA pictures are null until a game has loaded; the window can be open before that.
+                    if (imageUri != null && (imageUri.Contains(".png") || imageUri.Contains(".jpg") || imageUri.Contains(".jpeg")))
                     {
                         await Task.Delay(500);
 

@@ -193,7 +193,6 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         // Start enables the "open window" buttons (MainWindow.StartButton_Click) before the first poll has loaded a
         // game and set the RA pictures (MainWindow.UpdateLaunchBoxReferences).
         [Test, Category("Overlay")]
-        [Ignore("App bug: RelatedMediaController.UpdateImage (async void) calls imageUri.Contains on a null RA picture URI: NullReferenceException on the UI thread (RelatedMediaController.cs:122)")]
         public void Window_OpenedBeforeAGameIsLoaded_DoesNotThrow()
         {
             UiThread.Invoke(() => C.RABadgeIconURI = null);
