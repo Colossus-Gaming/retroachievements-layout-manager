@@ -51,16 +51,12 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
             Assert.That(UiThread.Invoke(() => C.WindowTransparent), Is.False);
         }
 
-        [Test, Category("Overlay")]
-        public void SetRichPresence_AfterTheWindowClosed_LeavesTheStreamLabelEmpty()
+        [Test]
+        public void SetRichPresence_WhileClosed_WritesTheStreamLabel()
         {
-            Open();
-            Overlay.Close<RichPresenceController>(() => C.IsOpen);
-
-            // A later user fetch (after an unlock) still passes the text on.
             UiThread.Invoke(() => C.SetRichPresence("Exploring World 1"));
 
-            Assert.That(Label, Is.Empty, "Rich Presence is only fetched while the window is open: closed, the label would go stale");
+            Assert.That(Label, Is.EqualTo("Exploring World 1"));
         }
 
         [Test]
@@ -72,11 +68,10 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
             Assert.That(Label, Is.EqualTo(string.Empty));
         }
 
-        [Test, Category("Overlay")]
+        [Test]
         public void SetRichPresence_LockedLabel_DoesNotThrow_AndTheNextPollRetries()
         {
             string message = "Boss fight " + Guid.NewGuid();
-            Open();
 
             using (new FileStream(LabelPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
             {
@@ -104,14 +99,13 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         // ---- Window ------------------------------------------------------------------------------------------------
 
         [Test, Category("Overlay")]
-        public void Window_ShowsTheMessageSetBeforeItOpened_AndWritesTheLabel()
+        public void Window_ShowsTheMessageSetBeforeItOpened()
         {
             UiThread.Invoke(() => C.SetRichPresence("Before opening"));
 
             Form window = Open();
 
             Assert.That(Overlay.Await(window, Js.Text("#message"), "Before opening"), Is.EqualTo("Before opening"));
-            Assert.That(Label, Is.EqualTo("Before opening"));
         }
 
         [Test, Category("Overlay")]
@@ -129,17 +123,20 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         }
 
         [Test, Category("Overlay")]
-        public void ClosingTheWindow_EmptiesTheMessageAndLabel()
+        public void ClosingTheWindow_KeepsTheLabelCurrent_AndReopeningShowsTheLatestText()
         {
             Form window = Open();
             UiThread.Invoke(() => C.SetRichPresence("Playing"));
             Assert.That(Overlay.Await(window, Js.Text("#message"), "Playing"), Is.EqualTo("Playing"));
 
             Overlay.Close<RichPresenceController>(() => C.IsOpen);
+            Assert.That(Label, Is.EqualTo("Playing"), "Rich Presence is fetched whether or not the window is open");
 
-            Assert.That(Label, Is.EqualTo(string.Empty), "Rich Presence is only fetched while the window is open");
+            UiThread.Invoke(() => C.SetRichPresence("Fighting Bowser"));
+            Assert.That(Label, Is.EqualTo("Fighting Bowser"));
+
             Form reopened = Open();
-            Assert.That(Overlay.Await(reopened, Js.Text("#message"), ""), Is.EqualTo(""), "no stale text when it opens again");
+            Assert.That(Overlay.Await(reopened, Js.Text("#message"), "Fighting Bowser"), Is.EqualTo("Fighting Bowser"));
         }
 
         [Test, Category("Overlay")]

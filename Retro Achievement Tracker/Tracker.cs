@@ -34,9 +34,6 @@ namespace Retro_Achievement_Tracker
         public int BackoffSeconds { get; private set; }
         public int NextPollSeconds => BackoffSeconds > 0 ? BackoffSeconds : Constants.POLL_SECONDS;
 
-        // Rich Presence changes on its own, but emulators send it every two minutes: it is fetched at most once a
-        // minute, and only while this says something shows it.
-        public Func<bool> WantsRichPresence = () => false;
         public Func<DateTime> UtcNow = () => DateTime.UtcNow;
 
         public event Action<string> Status;
@@ -100,7 +97,8 @@ namespace Retro_Achievement_Tracker
             return true;
         }
 
-        // Steady state is two small v1 calls (current game, recent hardcore unlocks); unlocks are applied from that
+        // Steady state is two small v1 calls (current game, recent hardcore unlocks), plus the user once a minute for
+        // Rich Presence; unlocks are applied from that
         // answer instead of re-fetching the game, which is only loaded when it changes.
         private async Task PollOnce(RetroAchievementAPIClient api)
         {
@@ -179,7 +177,9 @@ namespace Retro_Achievement_Tracker
                     RankStale = true;
             }
 
-            if (RankStale || (WantsRichPresence() && pollStartUtc - UserFetchedUtc >= TimeSpan.FromMinutes(1)))
+            // Rich Presence changes on its own, but emulators send it every two minutes: the user is fetched for it at
+            // most once a minute, whether or not anything shows it (the stream label needs it too).
+            if (RankStale || pollStartUtc - UserFetchedUtc >= TimeSpan.FromMinutes(1))
                 await RefreshUser(api, gameId);
 
             LastPollUtc = pollStartUtc;

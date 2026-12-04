@@ -115,9 +115,10 @@ namespace Retro_Achievement_Tracker.Tests.Tracking
             await Poll();
             await Poll();
 
-            Assert.That(ra.Calls, Has.Count.EqualTo(4));
+            Assert.That(ra.Calls, Has.Count.EqualTo(5));
             Assert.That(ra.CallsTo("API_GetUserRecentlyPlayedGames"), Is.EqualTo(2));
             Assert.That(ra.CallsTo("API_GetUserRecentAchievements"), Is.EqualTo(2));
+            Assert.That(UserFetches, Is.EqualTo(1), "Rich Presence, a minute after the first poll");
             Assert.That(updates, Has.Count.EqualTo(1), "nothing changed, nothing to show");
         }
 
@@ -499,25 +500,18 @@ namespace Retro_Achievement_Tracker.Tests.Tracking
         }
 
         [Test]
-        public async Task RichPresence_IsRefreshedAtMostOnceAMinute_OnlyWhileWanted()
+        public async Task RichPresence_IsRefreshedAtMostOnceAMinute()
         {
             await Poll();
             ra.ClearCalls();
-
-            await Poll(2);
-            Assert.That(UserFetches, Is.Zero, "nobody shows it");
-
-            bool wanted = true;
-            tracker.WantsRichPresence = () => wanted;
             ra.RichPresence = "Fighting Bowser";
-            await Poll(0.5);
-            Assert.That(tracker.User.RichPresenceMsg, Is.EqualTo("Fighting Bowser"));
 
-            ra.ClearCalls();
             await Poll(0.5);
             Assert.That(UserFetches, Is.Zero, "fetched under a minute ago");
+
             await Poll(0.5);
-            Assert.That(UserFetches, Is.EqualTo(1));
+            Assert.That(UserFetches, Is.EqualTo(1), "whether or not anything shows it");
+            Assert.That(tracker.User.RichPresenceMsg, Is.EqualTo("Fighting Bowser"));
         }
 
         [Test]

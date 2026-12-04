@@ -81,7 +81,6 @@ namespace Retro_Achievement_Tracker
             Tracker.Status += UpdateActivePollingLabel;
             Tracker.UserUpdated += UpdateUserInfo;
             Tracker.GameUpdated += ShowProgress;
-            Tracker.WantsRichPresence = () => RichPresenceController.Instance.IsOpen;
         }
 
         // Set selector (issue #43). Built in code rather than the Designer so it stays a small, mergeable change.

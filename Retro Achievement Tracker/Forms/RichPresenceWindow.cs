@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Retro_Achievement_Tracker.Controllers;
 using Retro_Achievement_Tracker.Models;
 using Retro_Achievement_Tracker.Properties;
@@ -37,8 +37,6 @@ namespace Retro_Achievement_Tracker.Forms
             base.OnClosed(e);
 
             RichPresenceController.Instance.IsOpen = false;
-            // Rich Presence is only fetched while this window is open: empty the label rather than leave it stale.
-            RichPresenceController.Instance.SetRichPresence(null);
         }
         public void AssignJavaScriptVariables()
         {

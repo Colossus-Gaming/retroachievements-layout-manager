@@ -16,7 +16,7 @@ namespace Retro_Achievement_Tracker.Controllers
 
         public bool IsOpen;
         private string message;
-        private string writtenLabel;
+        private bool labelStale;
 
         private RichPresenceController()
         {
@@ -53,6 +53,7 @@ namespace Retro_Achievement_Tracker.Controllers
             if (!value.Equals(message))
             {
                 message = value;
+                labelStale = true;
 
                 if (IsOpen)
                 {
@@ -60,21 +61,13 @@ namespace Retro_Achievement_Tracker.Controllers
                 }
             }
 
-            WriteLabel();
-        }
-        // Rich Presence is only fetched while the window is open, so the label follows the window: empty while it is
-        // closed rather than stale. A locked or missing label file must not stop the overlay or the poll; the next
-        // call retries it.
-        private void WriteLabel()
-        {
-            string label = IsOpen ? message ?? string.Empty : string.Empty;
-
-            if (label != writtenLabel)
+            // A locked or missing label file must not stop the overlay or the poll; the next call retries it.
+            if (labelStale)
             {
                 try
                 {
-                    StreamLabelController.Instance.EnqueueRichPresence(label);
-                    writtenLabel = label;
+                    StreamLabelController.Instance.EnqueueRichPresence(value);
+                    labelStale = false;
                 }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
@@ -90,8 +83,6 @@ namespace Retro_Achievement_Tracker.Controllers
 
                 RichPresenceWindow.SetMessage(message ?? string.Empty);
                 RichPresenceWindow.SetClientSize();
-
-                WriteLabel();
             }
         }
         private void SetAllSettings()
