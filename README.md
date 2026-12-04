@@ -148,6 +148,12 @@ Window for displaying game stats as it pertains to your progress. This includes 
 - Font customization allows for changing `Font Family`, `Font Color`, `Font Outline`, `Font Outline Color`, and `Font Outline Size`.
 - `Display Text` Allows the user to override label names or disable them completely.
 
+## Capturing the Windows in OBS
+
+Add each window as a **Window Capture** and set its **Capture Method** to **Windows 10 (1903 and up)**. The windows draw with WebView2, which BitBlt can't see: BitBlt, and Automatic (which picks BitBlt for these windows), capture a plain rectangle.
+
+Check **Transparent** next to a window's background colour to make the background see-through in the capture, so the scene behind it shows without a chroma key. Unchecked, the background colour is captured as it is, for a Chroma Key filter. With Transparent on, a faint 1-pixel line can show along the window's left, right and bottom edges; crop it off in OBS (Alt+drag an edge) if it bothers you.
+
 ## Browser-Sensitive Icons
 
 - Profile pic: navigates to user's profile page on Retro Achievements.
@@ -272,6 +278,7 @@ The tests never call RetroAchievements: `Support/FakeRa.cs` is a WireMock stand-
 - Unit and integration tests run in-process. Settings are kept in memory and files are written to a temp folder, so your own settings and stream labels are left alone.
 - `TestCategory=Overlay` tests open the real overlay windows (WebView2) on the desktop. They need internet access, because the overlay pages load jQuery from a CDN.
 - `TestCategory=EndToEnd` tests launch the built app and drive it with FlaUI. Leave the desktop alone while they run. Skip them with `--TestCaseFilter:"TestCategory!=EndToEnd"`.
+- `TestCategory=Obs` runs only when asked for by name (`--TestCaseFilter:"TestCategory=Obs"`). It captures the Game Info window in OBS and checks that Transparent shows the scene behind it. Point it at OBS's websocket with `RAT_OBS_URL` (e.g. `ws://127.0.0.1:4455`) and `RAT_OBS_PASSWORD`. It puts a temporary scene on air for a few seconds, so it skips an OBS that is streaming or recording, and switches back afterwards. It saves its screenshots to `RAT_OBS_OUT`.
 
 The end-to-end tests use two environment variables that also work when running the app by hand:
 
