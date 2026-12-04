@@ -429,7 +429,7 @@ namespace Retro_Achievement_Tracker.Tests.Tracking
             var gate = ra.Hold("API_GetUserRecentlyPlayedGames");
 
             Task<bool> stale = tracker.Poll();
-            await Task.Delay(300);
+            Assert.That(await UiThread.WaitFor(() => ra.CallsTo("API_GetUserRecentlyPlayedGames") > 0), Is.True, "the poll reached the held request");
 
             tracker.Start(Client());
             gate.Set();
@@ -547,6 +547,7 @@ namespace Retro_Achievement_Tracker.Tests.Tracking
         [Test]
         public async Task ManualSearch_TracksTheGameCoreOnly()
         {
+            ra.Unlock(smw.Core.Achievements[0]);
             RetroAchievementAPIClient api = Client();
             tracker.Start(api);
             GameInfo game = await api.GetGameInfoExtended(228);

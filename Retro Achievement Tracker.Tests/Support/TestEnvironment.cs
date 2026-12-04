@@ -20,6 +20,7 @@ namespace Retro_Achievement_Tracker.Tests
         [OneTimeSetUp]
         public void SetUp()
         {
+            DeleteEarlierRuns();
             WorkDir = Path.Combine(Path.GetTempPath(), "rat-tests-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(WorkDir);
             foreach (string folder in new[] { "stream-labels/user-info", "stream-labels/game-info", "stream-labels/last-five", "stream-labels/focus", "stream-labels/alerts", "game-progress" })
@@ -50,6 +51,24 @@ namespace Retro_Achievement_Tracker.Tests
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+        }
+
+        // The warm-up WebView2 keeps its profile open to the end, so each run leaves its folder half deleted: the next
+        // run clears it. Renaming fails while a folder is in use (a running test host's working directory, or a file in
+        // it open), so a run in progress keeps its own.
+        private static void DeleteEarlierRuns()
+        {
+            foreach (string folder in Directory.GetDirectories(Path.GetTempPath(), "rat-tests-*"))
+            {
+                try
+                {
+                    string doomed = Path.Combine(Path.GetTempPath(), "rat-tests-old-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+                    Directory.Move(folder, doomed);
+                    Directory.Delete(doomed, true);
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
         }
 
         // Every setting back to its default.

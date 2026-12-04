@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Xml;
 
 namespace Retro_Achievement_Tracker.Tests.EndToEnd
 {
@@ -81,6 +82,16 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
         public AutomationElement[] TopWindows() => Automation.GetDesktop().FindAllChildren(cf => cf.ByProcessId(Process.Id));
 
         public AutomationElement WaitForWindow(string automationId) => Until(() => TopWindows().FirstOrDefault(x => x.AutomationId == automationId), x => x != null, "window " + automationId);
+
+        // Error dialogs on screen, as title and text: a message box, or WinForms' crash dialog (ThreadExceptionDialog),
+        // the only form without a Name, which UIA reports as the AutomationId (every form of the app has one).
+        public string[] ErrorDialogs()
+        {
+            return TopWindows()
+                .Where(x => x.ClassName == "#32770" || x.ClassName?.StartsWith("WindowsForms10.") == true && x.ControlType == ControlType.Window && string.IsNullOrEmpty(x.AutomationId))
+                .Select(x => x.Name + ": " + string.Join(" | ", x.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)).Select(t => t.Name)))
+                .ToArray();
+        }
 
         // Controls on a tab that isn't selected aren't in the tree: select it first.
         public AutomationElement Find(string automationId) => Until(() => Main.FindFirstDescendant(cf => cf.ByAutomationId(automationId)), x => x != null, automationId);
@@ -291,7 +302,8 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
         }
 
         // A run that crashed leaves its settings behind, and saved credentials would skip the app's first-run state.
-        // Only folders whose settings hold the fake key are the tests' own.
+        // Only a settings folder (SettingsRoot\<exe>_Url_<hash>\<version>\user.config) whose saved key is the fake one
+        // is the tests' own.
         private static void DeleteLeftoverTestSettings()
         {
             if (!Directory.Exists(SettingsRoot))
@@ -299,8 +311,23 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
 
             foreach (string config in Directory.GetFiles(SettingsRoot, "user.config", SearchOption.AllDirectories))
             {
-                if (File.ReadAllText(config).Contains(FakeRa.ApiKey))
-                    DeleteWithRetry(Path.GetDirectoryName(Path.GetDirectoryName(config)));
+                string folder = Path.GetDirectoryName(Path.GetDirectoryName(config));
+                if (string.Equals(Path.GetDirectoryName(folder), SettingsRoot, StringComparison.OrdinalIgnoreCase) && SavedKey(config) == FakeRa.ApiKey)
+                    DeleteWithRetry(folder);
+            }
+        }
+
+        private static string SavedKey(string config)
+        {
+            try
+            {
+                XmlDocument xml = new XmlDocument();
+                xml.Load(config);
+                return xml.SelectSingleNode("configuration/userSettings/Retro_Achievement_Tracker.Properties.Settings/setting[@name='ra_key']/value")?.InnerText;
+            }
+            catch (Exception e) when (e is XmlException || e is IOException || e is UnauthorizedAccessException)
+            {
+                return null;
             }
         }
 

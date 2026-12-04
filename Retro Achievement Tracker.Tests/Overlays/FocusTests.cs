@@ -39,8 +39,9 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         [TearDown]
         public void TearDown()
         {
-            string[] errors = Overlay.TakeUiErrors();
+            // Close first: what closing throws belongs to this test.
             Overlay.Close<FocusController>(() => C.IsOpen);
+            string[] errors = Overlay.TakeUiErrors();
             TestEnvironment.ResetSettings();
             Assert.That(errors, Is.Empty, "exceptions on the UI thread");
         }

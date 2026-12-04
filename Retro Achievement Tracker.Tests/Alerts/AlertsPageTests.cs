@@ -59,23 +59,41 @@ namespace Retro_Achievement_Tracker.Tests.Alerts
             videos = Path.Combine(TestEnvironment.WorkDir, "alert videos", Guid.NewGuid().ToString("N").Substring(0, 6));
             Directory.CreateDirectory(videos);
 
-            UiThread.Run(async () =>
+            try
             {
-                // The singleton remembers the last alert's style across windows; start each test from core.
-                SetField("AppliedSubsetStyle", false);
-                SetField("AppliedCustomMastery", false);
+                UiThread.Run(async () =>
+                {
+                    // The singleton remembers the last alert's style across windows; start each test from core.
+                    SetField("AppliedSubsetStyle", false);
+                    SetField("AppliedCustomMastery", false);
 
-                Alerts.Show();
-                if (!await UiThread.WaitFor(() => Alerts.IsOpen, 45000))
-                    throw new TimeoutException("The alerts page never finished navigating.");
-            });
+                    Alerts.Show();
+                    if (!await UiThread.WaitFor(() => Alerts.IsOpen, 45000))
+                        throw new TimeoutException("The alerts page never finished navigating.");
+                });
 
-            Assert.That(WaitForJs("typeof achievementElement !== 'undefined' && achievementElement !== null", 30000), Is.True, "page variables assigned");
-            Assume.That(Js<bool>("typeof $ === 'function'"), Is.True, "the page loads jQuery from ajax.googleapis.com, so it needs network access");
+                Assert.That(WaitForJs("typeof achievementElement !== 'undefined' && achievementElement !== null", 30000), Is.True, "page variables assigned");
+                Assume.That(Js<bool>("typeof $ === 'function'"), Is.True, "the page loads jQuery from ajax.googleapis.com, so it needs network access");
+            }
+            catch
+            {
+                // NUnit skips TearDown when SetUp throws (an Assume too), and the next fixtures need the window closed.
+                CloseWindow();
+                throw;
+            }
         }
 
         [TearDown]
         public void TearDown()
+        {
+            CloseWindow();
+            TestEnvironment.ResetSettings();
+
+            lock (uiErrors)
+                Assert.That(uiErrors.Select(x => x.ToString()), Is.Empty, "exceptions on the UI thread");
+        }
+
+        private static void CloseWindow()
         {
             UiThread.Run(async () =>
             {
@@ -94,10 +112,6 @@ namespace Retro_Achievement_Tracker.Tests.Alerts
                 Alerts.Close();
                 await UiThread.WaitFor(() => !Alerts.IsOpen, 5000);
             });
-            TestEnvironment.ResetSettings();
-
-            lock (uiErrors)
-                Assert.That(uiErrors.Select(x => x.ToString()), Is.Empty, "exceptions on the UI thread");
         }
 
         // ---- Helpers ---------------------------------------------------------------------------------------------

@@ -22,6 +22,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
         private FakeGame smw;
         private AppSession app;
         private bool tracking;
+        private int updateChecks;
 
         [OneTimeSetUp]
         public void Launch()
@@ -32,6 +33,8 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             ra.Unlock(smw.Subsets[0].Achievements[0], atUtc: DateTime.UtcNow.AddDays(-2));
 
             app = AppSession.Launch(ra);
+            // The app checks for updates in its constructor; the call log is cleared before each Start.
+            updateChecks = ra.CallsTo("/update.xml");
         }
 
         [OneTimeTearDown]
@@ -49,6 +52,8 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
                 return;
             if (app.IsEnabled("stopButton"))
                 app.Click("stopButton");
+            // The fake logs refused requests too: only this Start's calls count.
+            ra.ClearCalls();
             app.Start();
             app.TextUntil("autoPollingStatusLabel", x => Regex.IsMatch(x, Polling));
             tracking = true;
@@ -83,6 +88,8 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             Assert.That(app.IsEnabled("stopButton"), Is.False);
             Assert.That(app.IsEnabled("apiKeyTextBox"), Is.True);
 
+            // As EnsureTracking does: the next test reads this Start's calls, not the refused ones.
+            ra.ClearCalls();
             app.Start(FakeRa.ApiKey);
             app.TextUntil("autoPollingStatusLabel", x => Regex.IsMatch(x, Polling));
             app.SelectTab("Game Info");
@@ -109,8 +116,9 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             Assert.That(app.ReadFile("stream-labels/rich-presence.txt"), Is.EqualTo(ra.RichPresence));
 
             // Everything came from the fake: the update check, the user (v2) and the game with every set.
-            Assert.That(ra.CallsTo("/update.xml"), Is.EqualTo(1));
+            Assert.That(updateChecks, Is.EqualTo(1));
             Assert.That(ra.Calls, Has.Some.EqualTo("/v2/users/" + FakeRa.UserName));
+            Assert.That(ra.CallsTo("API_GetUserSummary"), Is.Zero, "v2 answered, so no v1 fallback");
             Assert.That(ra.Calls, Has.Some.Matches<string>(x => x.Contains("API_GetUserRecentlyPlayedGames") && x.Contains("y=" + FakeRa.ApiKey)));
             Assert.That(ra.Calls, Has.Some.Matches<string>(x => x.Contains("API_GetGameInfoAndUserProgress") && x.EndsWith("g=228")));
             Assert.That(ra.CallsTo("/v2/games/228"), Is.EqualTo(1));
@@ -230,7 +238,7 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             Assert.That(app.Process.HasExited, Is.False);
             AutomationElement[] windows = app.TopWindows();
             Assert.That(windows.Select(x => x.AutomationId), Has.Member(window));
-            Assert.That(windows.Where(x => x.ClassName == "#32770" || x.AutomationId == "ThreadExceptionDialog").Select(x => x.Name), Is.Empty, "no error dialog");
+            Assert.That(app.ErrorDialogs(), Is.Empty, "no error dialog");
         }
     }
 }

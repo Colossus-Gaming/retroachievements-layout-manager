@@ -18,8 +18,8 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
     // captures a plain rectangle (WebView2 draws outside GDI). The README tells users so.
     // Explicit: it needs an OBS (obs-websocket 5) at RAT_OBS_URL with RAT_OBS_PASSWORD; deliberately not OBS_WEBSOCKET_URL,
     // which can name a shared recorder. A window capture only draws while its scene is on air, so the test switches the
-    // program scene to its own for a few seconds: it skips an OBS that is streaming or recording, puts the old scene back
-    // and removes its own.
+    // program scene to its own for a few seconds: it skips an OBS that is streaming, recording or sending the virtual
+    // camera (or won't say), puts the old scene back and removes its own.
     // Screenshots go to RAT_OBS_OUT (default: the test work folder).
     [TestFixture, Explicit("Needs an OBS to add a scene to"), Category("Obs"), NonParallelizable]
     public class ObsCaptureTests
@@ -39,12 +39,6 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
             using (FakeRa ra = new FakeRa())
             using (Obs obs = await Obs.Connect(url, Environment.GetEnvironmentVariable("RAT_OBS_PASSWORD")))
             {
-                foreach (string output in new[] { "GetStreamStatus", "GetRecordStatus", "GetReplayBufferStatus" })
-                    if ((bool?)(await obs.TryCall(output, new { }))?["outputActive"] == true)
-                        Assert.Ignore("That OBS is streaming or recording (" + output + "), so the test won't switch its scene.");
-                JObject program = await obs.Call("GetCurrentProgramScene", new { });
-                string previous = (string)(program["sceneName"] ?? program["currentProgramSceneName"]);
-
                 ra.AddGame(228, "Super Mario World", 4);
                 using (AppSession app = AppSession.Launch(ra))
                 {
@@ -52,6 +46,23 @@ namespace Retro_Achievement_Tracker.Tests.EndToEnd
                     app.SelectTab("Game Info");
                     app.Click("gameInfoOpenWindowButton");
                     app.WaitForWindow("GameInfoWindow");
+
+                    // OBS names a window by title, class and exe, the same for every tracker.
+                    if (app.Automation.GetDesktop().FindAllChildren(cf => cf.ByName("RA Tracker - Game Info")).Any(x => x.Properties.ProcessId.Value != app.Process.Id))
+                        Assert.Ignore("Another tracker has a Game Info window open, and OBS can't tell the two apart.");
+
+                    // Last thing before the switch, and failing closed: an output OBS won't report on may be live. Only
+                    // the replay buffer may be missing (it needs setting up), and then it isn't running.
+                    foreach (string output in new[] { "GetStreamStatus", "GetRecordStatus", "GetVirtualCamStatus", "GetReplayBufferStatus" })
+                    {
+                        JObject status = await obs.TryCall(output, new { });
+                        if (status == null && output == "GetReplayBufferStatus")
+                            continue;
+                        if ((bool?)status?["outputActive"] != false)
+                            Assert.Ignore("That OBS is live or won't say (" + output + "), so the test won't switch its scene.");
+                    }
+                    JObject program = await obs.Call("GetCurrentProgramScene", new { });
+                    string previous = (string)(program["sceneName"] ?? program["currentProgramSceneName"]);
 
                     await obs.Call("CreateScene", new { sceneName = scene });
                     try

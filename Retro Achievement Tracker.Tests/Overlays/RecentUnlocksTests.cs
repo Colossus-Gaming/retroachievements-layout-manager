@@ -18,12 +18,13 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         private FakeRa ra;
         private static RecentUnlocksController C => RecentUnlocksController.Instance;
 
-        // As RA sends them: UTC, Kind Unspecified. Oldest first.
+        // As RA sends them: UTC, Kind Unspecified. Oldest first. In July, when the UK is an hour off UTC too; near
+        // midnight, so a zone either side of UTC also changes the date.
         private static readonly DateTime[] UnlockedUtc =
         {
-            new DateTime(2024, 3, 10, 6, 30, 0),
-            new DateTime(2024, 3, 11, 18, 5, 0),
-            new DateTime(2024, 3, 12, 23, 59, 0)
+            new DateTime(2024, 7, 10, 0, 30, 0),
+            new DateTime(2024, 7, 11, 18, 5, 0),
+            new DateTime(2024, 7, 12, 23, 30, 0)
         };
 
         [OneTimeSetUp]
@@ -43,8 +44,9 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         [TearDown]
         public void TearDown()
         {
-            string[] errors = Overlay.TakeUiErrors();
+            // Close first: what closing throws belongs to this test.
             Overlay.Close<RecentUnlocksController>(() => C.IsOpen);
+            string[] errors = Overlay.TakeUiErrors();
             UiThread.Invoke(() => C.SetAchievements(new List<Achievement>()));
             TestEnvironment.ResetSettings();
             Assert.That(errors, Is.Empty, "exceptions on the UI thread");
@@ -61,6 +63,12 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         private static string LocalText(DateTime utc) => UiThread.Invoke(() => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString());
 
         private static string UtcText(DateTime utc) => UiThread.Invoke(() => utc.ToString());
+
+        // Where local time is UTC at those dates, a missing or inverted conversion reads the same: nothing to tell.
+        private static void AssumeLocalIsNotUtc()
+        {
+            Assume.That(UnlockedUtc.Select(x => TimeZoneInfo.Local.GetUtcOffset(DateTime.SpecifyKind(x, DateTimeKind.Utc))), Has.None.EqualTo(TimeSpan.Zero), "this machine's time zone is UTC at the test dates");
+        }
 
         private Form Open()
         {
@@ -99,6 +107,7 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         [Test]
         public void BelowLine_Date_InLocalTime_ConvertsRaUtc()
         {
+            AssumeLocalIsNotUtc();
             UiThread.Invoke(() =>
             {
                 C.BelowLine = "Date";
@@ -111,6 +120,7 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         [Test]
         public void BelowLine_Date_InUtc_ShowsRaUtcAsSent()
         {
+            AssumeLocalIsNotUtc();
             UiThread.Invoke(() => C.LocalTime = false);
 
             Assert.That(BelowLine(A(1, UnlockedUtc[0])), Is.EqualTo(UtcText(UnlockedUtc[0])));
@@ -119,6 +129,7 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
         [Test]
         public void BelowLine_Date_TimesStampedLocallyByTheApp_AreConvertedOnlyForUtc()
         {
+            AssumeLocalIsNotUtc();
             // An unlock the app stamped itself (DateTime.Now, Kind Local).
             DateTime local = DateTime.SpecifyKind(DateTime.SpecifyKind(UnlockedUtc[1], DateTimeKind.Utc).ToLocalTime(), DateTimeKind.Local);
             Achievement achievement = A(1, null);
@@ -160,9 +171,10 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
             Assert.That(EntryIds(window, ids), Is.EqualTo(ids));
             Assert.That(Overlay.Eval<string[]>(window, Js.AllTexts(".title")), Is.EqualTo(new[] { "Achievement 303", "Achievement 302", "Achievement 301" }));
             Assert.That(Overlay.Eval<string[]>(window, Js.AllTexts(".points")), Is.EqualTo(new[] { "15", "10", "5" }));
+            Assert.That(Overlay.Eval<string[]>(window, Js.All(".badge", "e.getAttribute('src')")), Is.EqualTo(new[] { ra.Url + "/Badge/303.png", ra.Url + "/Badge/302.png", ra.Url + "/Badge/301.png" }));
+            AssumeLocalIsNotUtc();
             string[] dates = UnlockedUtc.Reverse().Select(LocalText).ToArray();
             Assert.That(Overlay.AwaitAll(window, Js.AllTexts(".date"), dates), Is.EqualTo(dates));
-            Assert.That(Overlay.Eval<string[]>(window, Js.All(".badge", "e.getAttribute('src')")), Is.EqualTo(new[] { ra.Url + "/Badge/303.png", ra.Url + "/Badge/302.png", ra.Url + "/Badge/301.png" }));
         }
 
         [Test, Category("Overlay")]

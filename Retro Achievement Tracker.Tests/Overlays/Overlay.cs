@@ -112,7 +112,8 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
             UiThread.Run(async () =>
             {
                 Form window = (Form)WindowField<TController>().GetValue(null);
-                if (window != null && !window.IsDisposed && window.IsHandleCreated)
+                bool shown = window != null && !window.IsDisposed && window.IsHandleCreated;
+                if (shown)
                 {
                     // A window still initialising its WebView2 would throw when that finishes on a disposed control.
                     await UiThread.WaitFor(() => window.IsDisposed || WebViewOf(window).CoreWebView2 != null, TimeoutMs);
@@ -120,6 +121,10 @@ namespace Retro_Achievement_Tracker.Tests.Overlays
                         window.Close();
                 }
                 await UiThread.WaitFor(() => !isOpen(), TimeoutMs);
+                // What the close set off (handlers awaiting the closed WebView2) runs now, so the errors it throws
+                // are there for the caller's TakeUiErrors.
+                if (shown)
+                    await Task.Delay(250);
                 return true;
             });
         }
