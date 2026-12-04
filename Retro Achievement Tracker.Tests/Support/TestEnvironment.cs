@@ -9,6 +9,7 @@ namespace Retro_Achievement_Tracker.Tests
 {
     // Runs once around the whole test assembly: settings live in memory (nothing reaches user.config), and files
     // the app writes relative to the working directory (stream labels, game progress) land in a temp folder.
+    // In the root namespace on purpose: NUnit runs a SetUpFixture only around the tests of its own namespace.
     [SetUpFixture]
     public class TestEnvironment
     {
