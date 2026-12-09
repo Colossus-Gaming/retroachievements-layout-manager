@@ -2,6 +2,8 @@
 
 Tracker for hunting **hardcore** [Retro Achievements](https://retroachievements.org) and enhancing live-streaming layouts with Retro Achievement data about your profile and the game you're currently playing. Provides windows to provide notifications when achievements unlock as well as other values (rank, ratio, awards, etc.) change.
 
+If the tracker helps your streams, you can support its development on [Ko-fi](https://ko-fi.com/lamarrhodes).
+
 ## Main Window
 
 ![Default/Focus View](https://i.imgur.com/NT0q1ns.png)
