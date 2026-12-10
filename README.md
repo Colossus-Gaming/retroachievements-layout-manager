@@ -156,6 +156,10 @@ Add each window as a **Window Capture** and set its **Capture Method** to **Wind
 
 Check **Transparent** next to a window's background colour to make the background see-through in the capture, so the scene behind it shows without a chroma key. Unchecked, the background colour is captured as it is, for a Chroma Key filter.
 
+## Running on Linux with Wine
+
+The tracker runs under Wine with the WebView2 Evergreen runtime. Under Wine it starts WebView2 without Chromium's sandbox and draws with SwiftShader, which Wine needs to show the windows at all (on Windows it does neither). To pass Chromium more switches, set the `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` environment variable before starting the tracker.
+
 ## Browser-Sensitive Icons
 
 - Profile pic: navigates to user's profile page on Retro Achievements.

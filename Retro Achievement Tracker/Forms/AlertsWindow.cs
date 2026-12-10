@@ -26,7 +26,7 @@ namespace Retro_Achievement_Tracker.Forms
         }
         private async Task InitializeAsync()
         {
-            await webView21.EnsureCoreWebView2Async(null);
+            await MediaHelper.EnsureCoreWebView2Async(webView21);
 
             webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.images", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"images"), CoreWebView2HostResourceAccessKind.DenyCors);
             webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.video", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"video"), CoreWebView2HostResourceAccessKind.DenyCors);
