@@ -23,14 +23,7 @@ namespace Retro_Achievement_Tracker.Forms
         }
         private async Task InitializeAsync()
         {
-            var options = new Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions();
-            options.AdditionalBrowserArguments =
-                "--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --disable-gpu-sandbox";
-
-            var environment = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(
-                null, null, options);
-
-            await webView21.EnsureCoreWebView2Async(environment);
+            await MediaHelper.EnsureCoreWebView2Async(webView21);
 
             webView21.CoreWebView2.SetVirtualHostNameToFolderMapping("appassets.tracker", RelatedMediaController.Instance.LaunchBoxFilePath.Replace("\\", "/"), CoreWebView2HostResourceAccessKind.DenyCors);
             webView21.NavigateToString(Resources.related_media_window);
