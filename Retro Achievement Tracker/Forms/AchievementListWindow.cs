@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Microsoft.Web.WebView2.Core;
+using Newtonsoft.Json;
 using Retro_Achievement_Tracker.Controllers;
 using Retro_Achievement_Tracker.Models;
 using Retro_Achievement_Tracker.Properties;
@@ -24,7 +25,14 @@ namespace Retro_Achievement_Tracker.Forms
         }
         private async Task InitializeAsync()
         {
-            await webView21.EnsureCoreWebView2Async(null);
+            var options = new CoreWebView2EnvironmentOptions();
+            options.AdditionalBrowserArguments =
+                "--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --disable-gpu-sandbox";
+
+            var environment = await CoreWebView2Environment.CreateAsync(
+                null, null, options);
+
+            await webView21.EnsureCoreWebView2Async(environment);
 
             webView21.NavigateToString(Resources.achievement_list_window);
         }
